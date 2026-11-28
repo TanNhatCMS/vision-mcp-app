@@ -1,0 +1,56 @@
+{
+  "started": "2026-11-27T16:48:58.315Z",
+  "results": [
+    {
+      "case": "A compare text.png vs cat.jpg (default max_tokens 768, shape không objects)",
+      "pass": true,
+      "ms": 148884,
+      "completion_tokens": 214,
+      "cached": false,
+      "summary": "The images show two cats with similar features and expressions. The first image is a close-up of a cat's face, while the second image is a slightly wider shot of two cats looking at the camera. The cats have similar fur colors and expressions.",
+      "observations": [
+        "Both images have cats as the main subjects.",
+        "The first image is a close-up of a cat's face, while the second image is a wider shot of two cats.",
+        "The cats have similar fur colors and expressions.",
+        "The first image has text that reads 'HELLO VISION Line two: 12345 The quick brown fox'.",
+        "The second image does not have any text visible."
+      ],
+      "uncertainties": [
+        "The text in the first image is not clear enough to be confidently read."
+      ],
+      "parseClean": {
+        "parseClean": true,
+        "looksLikeRawJson": false,
+        "hasFallbackNote": false
+      }
+    },
+    {
+      "case": "B crop box mèo {0,0,672,672} (default max_tokens 768, summary 2–3 câu)",
+      "pass": true,
+      "ms": 126323,
+      "completion_tokens": 214,
+      "cached": false,
+      "summary": "A close-up of a ginger cat with green eyes, looking directly at the camera. The cat's fur is fluffy and well-groomed.",
+      "objects": [
+        {
+          "label": "cat",
+          "box": {
+            "x_min": 0,
+            "y_min": 0,
+            "x_max": 448,
+            "y_max": 448
+          },
+          "confidence": 1
+        }
+      ],
+      "uncertainties": [
+        "The exact breed of the cat cannot be determined from this image."
+      ],
+      "parseClean": {
+        "parseClean": true,
+        "looksLikeRawJson": false,
+        "hasFallbackNote": false
+      }
+    }
+  ]
+}

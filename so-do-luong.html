@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #f4f6fb; font-family: 'DejaVu Sans', sans-serif; }
+  .wrap { width: 920px; margin: 0 auto; padding: 28px 30px 24px; }
+  h1 { font-size: 27px; color: #1a2340; text-align: center; margin-bottom: 6px; }
+  .sub { font-size: 15px; color: #5a6478; text-align: center; margin-bottom: 26px; }
+  .node { border-radius: 16px; padding: 18px 22px; color: #fff; }
+  .node .kicker { font-size: 13px; opacity: .85; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 5px; }
+  .node .title { font-size: 21px; font-weight: bold; margin-bottom: 6px; }
+  .node .desc { font-size: 15px; line-height: 1.5; opacity: .95; }
+  .n1 { background: #2f6fed; }
+  .n2 { background: #e07b00; }
+  .n3 { background: #1f9d55; }
+  .n4 { background: #6c4fd8; }
+  .n5 { background: #e07b00; }
+  .arrow { display: flex; flex-direction: column; align-items: center; padding: 7px 0; }
+  .arrow .label { font-size: 14px; color: #3c465c; background: #fff; border: 1px solid #d5dbe8; border-radius: 20px; padding: 4px 14px; margin-bottom: 2px; }
+  .arrow .shaft { font-size: 26px; color: #7a8499; line-height: 1; }
+  .note { margin-top: 24px; background: #fff; border: 1px solid #d5dbe8; border-radius: 12px; padding: 14px 18px; font-size: 14.5px; line-height: 1.65; color: #3c465c; }
+  .note b { color: #1a2340; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Luồng đi: Model text-only xem ảnh qua MCP + Qwen2.5-VL</h1>
+  <p class="sub">MCP server làm cầu nối — model chính không cần biết đọc ảnh</p>
+
+  <div class="node n1">
+    <div class="kicker">Bước 1</div>
+    <div class="title">Người dùng</div>
+    <div class="desc">Hỏi về một bức ảnh — ví dụ: “trong ảnh này có gì?”</div>
+  </div>
+
+  <div class="arrow"><div class="label">câu hỏi + ảnh</div><div class="shaft">↓</div></div>
+
+  <div class="node n2">
+    <div class="kicker">Bước 2</div>
+    <div class="title">Model AI text-only</div>
+    <div class="desc">Không xem được ảnh → gọi tool <b>describe_image</b> của MCP server</div>
+  </div>
+
+  <div class="arrow"><div class="label">gọi tool: ảnh + prompt mô tả</div><div class="shaft">↓</div></div>
+
+  <div class="node n3">
+    <div class="kicker">Bước 3</div>
+    <div class="title">MCP server</div>
+    <div class="desc">Nhận ảnh (base64 / đường dẫn / URL) + prompt, chuyển tiếp tới server VLM</div>
+  </div>
+
+  <div class="arrow"><div class="label">POST /v1/chat/completions — image_url base64</div><div class="shaft">↓</div></div>
+
+  <div class="node n4">
+    <div class="kicker">Bước 4</div>
+    <div class="title">Server host Qwen 2.5 VL (máy khác, chạy giống flex)</div>
+    <div class="desc">llama.cpp server · Qwen2.5-VL-3B Q4_K_M + mmproj · đọc ảnh gốc, không tiền xử lý · ~4 giây/lượt</div>
+  </div>
+
+  <div class="arrow"><div class="label">mô tả bằng text (quay về qua MCP server)</div><div class="shaft">↓</div></div>
+
+  <div class="node n5">
+    <div class="kicker">Bước 5</div>
+    <div class="title">Model AI text-only</div>
+    <div class="desc">Nhận text mô tả → xử lý như văn bản thường → trả lời người dùng</div>
+  </div>
+
+  <div class="note">
+    <b>Lưu ý:</b> ảnh gửi nguyên gốc, không tiền xử lý · VLM chạy local nên ảnh không đi ra ngoài ·
+    mô tả bằng chữ luôn mất một phần chi tiết — việc cần chính xác cao (vị trí pixel, số nhỏ) vẫn cần model thị giác thật.
+  </div>
+</div>
+</body>
+</html>

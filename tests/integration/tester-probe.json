@@ -1,0 +1,25 @@
+{
+  "started": "2026-11-27T16:29:03.592Z",
+  "results": [
+    {
+      "case": "5b answer_about_image (question)",
+      "pass": true,
+      "ms": 193420,
+      "summary": "cat"
+    },
+    {
+      "case": "7b crop_and_inspect box object",
+      "pass": true,
+      "ms": 112272,
+      "summary": "```json\n{\n  \"summary\": \"A close-up of a ginger cat with green eyes, looking directly at the camera. The cat's fur is fluffy and well-groomed, and its eyes are wide open, giving it a curious and attentive expression. The background is blurred, focusing attention on the cat's face.\",\n  \"objects\": [\n    {\n      \"label\": \"cat\",\n      \"box\": {\n        \"x_min\": 0, \"y_min\": 0, \"x_max\": 448, \"y_max\": 448\n      },\n      \"confidence\": 1\n    }\n  ],\n  \"ocr_text\": \"\",\n  \"observations\": [\n    \"The cat's fur appears to be well-groomed and fluffy, with a mix of orange and white colors.\",\n    \"The cat's eyes are wide open, with a bright green color, giving it a curious and attentive expression.\",\n    \"The background is blurred, making it difficult to discern any specific details about the environment.\",\n    \"The cat's ears are perked up, indicating that it is alert and attentive.\",\n    \"The cat's whiskers are clearly visible, adding to the detail of its facial features.\",\n    \"The cat's nose is pink and small, typical of many domestic cats.\",\n    \"The cat's eyes are looking directly at the camera, creating a sense of connection with the viewer.\",\n    \"The cat's fur appears to be well-maintained, suggesting that it is well-cared for.\",\n    \"The cat's expression is neutral, neither surprised nor distressed.\",\n    \"The cat's eyes are the most prominent feature, drawing the viewer's attention immediately.\",\n    \"The cat's fur is a mix of orange and white, typical of many ginger cats.\",\n    \"The cat's ears are small and rounded, typical of many domestic cats.\",\n    \"The cat's whiskers are long and white, adding to the detail of its facial features.\",\n    \"The cat's nose is small and pink, typical of many domestic cats.\",\n    \"The cat's expression is neutral, neither surprised nor distressed.\",\n    \"The cat's eyes are the most prominent feature, drawing the viewer's attention immediately.\",\n    \"The cat's fur is a mix of orange and white, typical of many ginger cats.\",\n    \"The cat's ears are small and rounded, typical of many domestic cats.\",\n    \"The cat's whiskers are long and white, adding to the detail of its facial features.\",\n    \"",
+      "crop": {
+        "x_min": 0,
+        "y_min": 0,
+        "x_max": 672,
+        "y_max": 672,
+        "original_width": 768,
+        "original_height": 767
+      }
+    }
+  ]
+}

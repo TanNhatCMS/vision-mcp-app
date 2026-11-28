@@ -1,0 +1,29 @@
+{
+  "name": "vlm-vision",
+  "version": "0.2.0",
+  "description": "MCP server: describe_image via a local Qwen2.5-VL (llama.cpp) for text-only models.",
+  "type": "module",
+  "main": "dist/src/index.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/src/index.js",
+    "test": "bun test tests/unit",
+    "test:integration": "node tests/integration/run.mjs",
+    "smoke": "node scripts/smoke.mjs",
+    "build:ui": "bun run --cwd apps/vision-ui build"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/core": "2.4.0",
+    "@modelcontextprotocol/node": "2.1.2",
+    "@modelcontextprotocol/server": "2.4.0",
+    "sharp": "^0.34.5",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.7.2"
+  }
+}

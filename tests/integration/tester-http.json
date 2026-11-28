@@ -1,0 +1,17 @@
+{
+  "started": "2026-11-27T16:33:54.159Z",
+  "results": [
+    {
+      "case": "H1 GET /health",
+      "pass": true,
+      "ms": 78,
+      "notes": "status=200 body={\"status\":\"ok\"}"
+    },
+    {
+      "case": "H2 tools/call inspect via HTTP",
+      "pass": true,
+      "ms": 85135,
+      "notes": "init_status=200 session=none | call_ms=85095 summary=\"The image is a collage of multiple close-up shots of an orange cat's face. The cat has a fluffy coat\" conf=0.95"
+    }
+  ]
+}

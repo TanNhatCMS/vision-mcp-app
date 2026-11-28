@@ -1,0 +1,72 @@
+# vlm-vision — self-host (ke-hoach-app.md §6).
+# Service bắt buộc duy nhất: vision. Host VLM ở nơi khác (Q1) nên compose
+# mặc định KHÔNG bundle llama-server; profile local-vlm chỉ để test nội bộ.
+services:
+  vision:
+    build: .
+    environment:
+      # BẮT BUỘC: trỏ tới host VLM thật khi có Q1; tạm thời stand-in trên flex.
+      VLM_BASE_URL: ${VLM_BASE_URL:?đặt VLM_BASE_URL, vd http://100.73.122.65:8080/v1}
+      VLM_MODEL: ${VLM_MODEL:-local-vlm}
+      MCP_TRANSPORT: streamable-http
+      MCP_HTTP_PORT: 18082
+      DATA_DIR: /app/data
+      # Token bắt buộc nếu bind ra ngoài loopback (xem src/index.ts).
+      MCP_HTTP_TOKEN: ${MCP_HTTP_TOKEN:-}
+      # Web UI (đã build bằng `bun run build:ui` trên host, mount read-only):
+      VISION_UI_DIR: /app/ui
+    ports:
+      - "127.0.0.1:18082:18082"
+    volumes:
+      - ./data:/app/data
+      # UI đã build bằng `bun run build:ui` trên host, mount read-only để phục vụ tại GET / :
+      - ./apps/vision-ui/dist:/app/ui:ro
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:18082/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+    restart: unless-stopped
+
+  # Chỉ để test nội bộ (profile local-vlm): llama-server + Qwen2.5-VL-3B.
+  # Mount model từ host — image không kèm model.
+  vlm:
+    profiles: ["local-vlm"]
+    image: ghcr.io/ggml-org/llama.cpp:server
+    command:
+      - -m
+      - /models/Qwen2.5-VL-3B-Instruct-q4_k_m.gguf
+      - --mmproj
+      - /models/Qwen2.5-VL-3B-Instruct-mmproj-f16.gguf
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8080"
+      - -c
+      - "2048"
+      - --threads
+      - "4"
+    volumes:
+      - /path/to/models:/models:ro
+    ports:
+      - "127.0.0.1:8080:8080"
+    restart: unless-stopped
+
+  # Chỉ khi user chốt dùng S3 thay local disk (profile minio, TẮT mặc định).
+  minio:
+    profiles: ["minio"]
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?đặt MINIO_ROOT_PASSWORD khi bật profile minio}
+    volumes:
+      - minio-data:/data
+    ports:
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
+    restart: unless-stopped
+
+volumes:
+  minio-data:

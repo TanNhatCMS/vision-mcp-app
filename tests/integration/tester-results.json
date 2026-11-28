@@ -1,0 +1,77 @@
+{
+  "started": "2026-11-27T16:21:46.685Z",
+  "results": [
+    {
+      "case": "1 tools/list",
+      "pass": true,
+      "ms": 16,
+      "notes": "tools=answer_about_image,compare_images,crop_and_inspect,detect_objects,extract_text,inspect_image"
+    },
+    {
+      "case": "2 inspect cat.jpg (path, cold)",
+      "pass": true,
+      "ms": 86118,
+      "notes": "summary=\"The image is a collage of multiple close-up shots of an orange cat's face. The cat has a fluffy coat and is looking dire\" conf=0.95 tokens=1385 downscaled=true"
+    },
+    {
+      "case": "3 inspect cat.jpg lần 2 (cache)",
+      "pass": true,
+      "ms": 48,
+      "notes": "cached=true elapsed_ms=0"
+    },
+    {
+      "case": "4 extract_text text.png",
+      "pass": true,
+      "ms": 27772,
+      "notes": "ocr_text=\"HELLO VISION\\nLine two: 12345\\nThe quick brown fox\""
+    },
+    {
+      "case": "5 answer_about_image (con vật?)",
+      "pass": false,
+      "ms": 1,
+      "notes": "summary=\"\""
+    },
+    {
+      "case": "6 detect_objects cat.jpg",
+      "pass": true,
+      "ms": 24956,
+      "notes": "objects=[{\"label\":\"Cat head\",\"box\":{\"x_min\":0,\"y_min\":0,\"x_max\":672,\"y_max\":672},\"confidence\":0.95}] uncertainties=[]"
+    },
+    {
+      "case": "7 crop_and_inspect box case 6",
+      "pass": false,
+      "ms": 1,
+      "notes": "box={\"x_min\":0,\"y_min\":0,\"x_max\":672,\"y_max\":672} summary=\"\" crop={}"
+    },
+    {
+      "case": "8 compare cat vs dog",
+      "pass": true,
+      "ms": 102464,
+      "notes": "method=multi-image summary=\"The first image features two orange cats, while the second image shows two white dogs. The cats are in a close-up, indoor setting, and the dogs are in a garden \" uncertainties=[\"The specific breed of the dogs is not clear.\",\"The exact location of the dogs is not clear.\",\"The exact breed of the cats is not clear.\"]"
+    },
+    {
+      "case": "9 compare text.png vs cat.jpg",
+      "pass": true,
+      "ms": 263319,
+      "notes": "method=multi-image mentionsText=true mentionsCat=true summary=\"{\n  \"summary\": \"The images compare two cats and text.\",\n  \"objects\": [\n    {\n      \"label\": \"Cats\",\n      \"box\": {\n        \"x_min\": 0, \"y_min\": 0, \"x_max\": 335, \"y_max\": 335\n      },\n      \"confidence\""
+    },
+    {
+      "case": "10 detect_objects collage (mèo+chó)",
+      "pass": true,
+      "ms": 115615,
+      "notes": "count=2 labels=[\"orange cat\",\"white cat\"] bothFound=false objects=[{\"label\":\"orange cat\",\"box\":{\"x_min\":0,\"y_min\":0,\"x_max\":335,\"y_max\":335},\"confidence\":0.95},{\"label\":\"white cat\",\"box\":{\"x_min\":418,\"y_min\":0,\"x_max\":672,\"y_max\":335},\"confidence\":0.95}]"
+    },
+    {
+      "case": "11 inspect cat.jpg base64",
+      "pass": true,
+      "ms": 63,
+      "notes": "cached=true summary_len=254"
+    },
+    {
+      "case": "12 VLM chết → isError",
+      "pass": true,
+      "ms": 66,
+      "notes": "isError=true text=\"inspect_image thất bại: Không tới được VLM tại http://127.0.0.1:9/v1 (fetch failed) — kiểm tra VLM_BASE_URL và server có chạy không (GET http://127.0.0.1:9/v1/h\""
+    }
+  ]
+}

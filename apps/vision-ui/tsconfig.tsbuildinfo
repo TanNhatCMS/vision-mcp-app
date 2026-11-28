@@ -1,0 +1,1 @@
+{"root":["./src/App.tsx","./src/main.tsx","./src/components/ImageView.tsx","./src/components/ResultPanel.tsx","./src/lib/bridge.ts","../../shared/schemas/analysis.ts","../../shared/schemas/asset.ts"],"version":"5.9.3"}

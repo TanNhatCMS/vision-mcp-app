@@ -1,0 +1,13 @@
+# Runtime — không commit: asset + SQLite db + data integration test.
+data/
+.data-integration/
+.data-integration-dead/
+# Bàn giao nội bộ 4 chặng — không commit vào repo đích.
+.bangiao/
+# Build artifacts.
+dist/
+apps/vision-ui/dist/
+node_modules/
+apps/vision-ui/node_modules/
+# Log chạy local.
+*.log
