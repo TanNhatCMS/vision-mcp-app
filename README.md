@@ -340,3 +340,14 @@ lượt ảnh thật đều timeout giữa chừng). Host mạnh hơn sẽ nhanh
   OpenClaw (28/11), làm web UI độc lập thay thế trước; App UI làm sau khi
   user dùng Control UI. Xem `.bangiao/ke-hoach-app.md` §1.4 và
   `.bangiao/thay-doi-app.md`.
+- **Docker build/compose chưa chạy thật:** mới chỉ render `docker compose
+  config` kiểm chứng được mount UI; VM không start được container nên chưa
+  build image hay chạy compose end-to-end trên máy nào.
+- **Latency gọi VLM chênh lệch lớn giữa các lượt:** cùng 1 ảnh 768px, đo
+  27/11 một lượt 87–215s; E2E 28/11 Describe 126s nhưng Detect chỉ 21s —
+  phương sai tới ~8 lần, chưa rõ nguyên nhân; timeout mặc định 300s.
+- **`delete_asset` (và các tool asset khác) model vẫn gọi được qua MCP:**
+  rủi ro chấp nhận cho MVP; enforcement chỉ App được gọi để lại chặng
+  MCP App.
+- **`vision_detect` mới đo trên ít ảnh:** chủ yếu cat.jpg (+ text.png cho
+  OCR); độ ổn định detect trên nhiều ảnh chưa đo.
