@@ -3,7 +3,7 @@
 # (server dùng node:sqlite, quyết định ở .bangiao/thay-doi-app.md §1).
 # Build UI riêng (bun run build:ui) rồi mount dist vào container qua volume
 # (compose đã khai sẵn) — image này chỉ chứa server.
-FROM oven/bun:1.4 AS build
+FROM oven/bun:1.5 AS build
 WORKDIR /app
 COPY package.json bun.lock ./
 RUN bun install --frozen-lockfile
