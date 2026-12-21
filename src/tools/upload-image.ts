@@ -1,12 +1,4 @@
-// tools/upload-image.ts — ingest một ảnh thành asset (ke-hoach-app.md §3.4).
-// Web UI / model gọi trước khi phân tích: trả asset_id để các tool vision_*
-// dùng sau. KHÔNG gọi VLM.
-// Input: đúng 1 trong image_base64 / image_path (+ filename? chỉ để ghi chú,
-// không dùng làm tên file — tên file luôn là <sha256>.<ext>).
-// Output: AssetRef { asset_id, width, height, sha256, mime_type }.
-// Lệch khỏi kế hoạch (ghi rõ): kế hoạch MVP chỉ yêu cầu image_base64;
-// thêm image_path để web UI có mục "Chọn ảnh từ workspace" (nhập đường dẫn
-// file trên máy chạy server) mà không cần gửi base64 qua browser.
+// Ingest một ảnh thành asset; không gọi VLM.
 
 import { promises as fs } from "node:fs";
 import { z } from "zod";

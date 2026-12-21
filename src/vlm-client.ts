@@ -1,7 +1,4 @@
-// vlm-client.ts — client HTTP tới llama-server (OpenAI-compatible).
-// Shape request đúng bench (vlm-bench.mjs askModel): POST {BASE}/chat/completions,
-// {model, messages:[{role:'user', content:[{type:'text'},{type:'image_url', image_url:{url: data-URI}}]}],
-//  temperature: 0, max_tokens}. Không retry tự động (ke-hoach.md §4.5).
+// HTTP client cho provider OpenAI-compatible và Anthropic; không tự retry.
 
 export class VlmError extends Error {
   constructor(
@@ -183,9 +180,7 @@ export class VlmClient {
     return this.describeImages([imageDataUrl], prompt, maxTokens);
   }
 
-  // Một request có thể mang 0..n ảnh (0 = chỉ text; n > 1 = so sánh nhiều ảnh).
-  // llama.cpp server có chấp nhận nhiều ảnh hay không phải kiểm chứng thực nghiệm
-  // (xem thay-doi.md) — caller (compare_images) tự fallback khi server từ chối.
+  // Một request hỗ trợ 0..n ảnh; compare tự fallback nếu provider từ chối nhiều ảnh.
   async describeImages(
     imageDataUrls: string[],
     prompt: string,
@@ -251,8 +246,7 @@ export class VlmClient {
   }
 }
 
-// VlmQueue — serialize các lượt gọi VLM (llama.cpp CPU xử lý gần như tuần tự).
-// Tối đa maxQueued lượt chờ; quá thì lỗi "VLM đang bận" thay vì xếp chồng.
+// Serialize lượt gọi VLM và giới hạn số lượt chờ.
 export class VlmQueue {
   private tail: Promise<void> = Promise.resolve();
   private queued = 0;

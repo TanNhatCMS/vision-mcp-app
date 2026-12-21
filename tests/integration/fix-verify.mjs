@@ -8,9 +8,9 @@
 import { spawn } from 'node:child_process';
 import { writeFileSync, createWriteStream } from 'node:fs';
 
-const DIST = '/home/kietnt/vlm-vision-mcp/dist/index.js';
-const FX = '/home/kietnt/vlm-vision-mcp/tests/fixtures';
-const OUT = '/home/kietnt/vlm-vision-mcp/tests/integration/fix-verify.json';
+const DIST = '/home/kietnt/aot-vision-mcp/dist/index.js';
+const FX = '/home/kietnt/aot-vision-mcp/tests/fixtures';
+const OUT = '/home/kietnt/aot-vision-mcp/tests/integration/fix-verify.json';
 const CALL_TIMEOUT_MS = 330_000;
 
 const FALLBACK_MARKERS = ['không trả JSON đúng dạng', 'không khớp shape yêu cầu'];
@@ -39,7 +39,7 @@ class McpClient {
       env: { ...process.env, VLM_BASE_URL: env, MCP_TRANSPORT: 'stdio' },
       stdio: ['pipe', 'pipe', 'pipe'],
     });
-    this.stderrFile = createWriteStream('/home/kietnt/vlm-vision-mcp/tests/integration/fix-verify.stderr.log', { flags: 'w' });
+    this.stderrFile = createWriteStream('/home/kietnt/aot-vision-mcp/tests/integration/fix-verify.stderr.log', { flags: 'w' });
     this.child.stderr.pipe(this.stderrFile);
     this.child.stdout.on('data', (d) => {
       this.buf += d.toString();

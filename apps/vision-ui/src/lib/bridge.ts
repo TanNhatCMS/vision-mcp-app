@@ -7,6 +7,7 @@
 // component giữ nguyên.
 import type { AnalysisResult } from "../../../../shared/schemas/analysis.js";
 import type { AssetRef } from "../../../../shared/schemas/asset.js";
+import { App } from "@modelcontextprotocol/ext-apps";
 
 export type { AnalysisResult, AssetRef };
 
@@ -24,6 +25,7 @@ export interface AssetListItem extends AssetRef {
 export class McpHttpClient {
   private nextId = 1;
   private initialized = false;
+  private app: App | null = null;
 
   constructor(
     private readonly baseUrl: string,
@@ -37,6 +39,10 @@ export class McpHttpClient {
     };
     if (this.token) h.Authorization = `Bearer ${this.token}`;
     return h;
+  }
+
+  private isEmbeddedApp(): boolean {
+    return typeof window !== "undefined" && window.parent !== window;
   }
 
   private async rpc(method: string, params?: unknown): Promise<unknown> {
@@ -62,6 +68,12 @@ export class McpHttpClient {
 
   async initialize(): Promise<void> {
     if (this.initialized) return;
+    if (this.isEmbeddedApp()) {
+      this.app = new App({ name: "vision-workbench", version: "0.2.0" }, {});
+      await this.app.connect();
+      this.initialized = true;
+      return;
+    }
     await this.rpc("initialize", {
       protocolVersion: "2024-11-05",
       capabilities: {},
@@ -78,12 +90,21 @@ export class McpHttpClient {
 
   async callTool(name: string, args: Record<string, unknown>): Promise<ToolCallResult> {
     await this.initialize();
+    if (this.app) {
+      return (await this.app.callServerTool({ name, arguments: args })) as ToolCallResult;
+    }
     const result = (await this.rpc("tools/call", { name, arguments: args })) as ToolCallResult;
     return result;
   }
 
   async readResource(uri: string): Promise<{ blob: string; mimeType: string }> {
     await this.initialize();
+    if (this.app) {
+      const result = await this.app.readServerResource({ uri });
+      const first = result.contents?.[0];
+      if (!first || !("blob" in first) || !first.blob) throw new Error(`resource không trả blob: ${uri}`);
+      return { blob: first.blob, mimeType: first.mimeType ?? "image/jpeg" };
+    }
     const result = (await this.rpc("resources/read", { uri })) as {
       contents?: { blob?: string; mimeType?: string }[];
     };
@@ -94,8 +115,19 @@ export class McpHttpClient {
 
   async listTools(): Promise<string[]> {
     await this.initialize();
+    if (this.app) {
+      return ["vision_inspect", "vision_ocr", "vision_ask", "vision_detect", "vision_compare", "upload_image", "create_crop", "get_thumbnail", "save_annotation", "delete_asset", "list_assets"];
+    }
     const result = (await this.rpc("tools/list", {})) as { tools?: { name: string }[] };
     return (result.tools ?? []).map((t) => t.name);
+  }
+
+  async updateModelContext(payload: Record<string, unknown>): Promise<void> {
+    if (this.app) {
+      await this.app.updateModelContext({ structuredContent: payload });
+      return;
+    }
+    await navigator.clipboard.writeText(JSON.stringify(payload, null, 2));
   }
 }
 

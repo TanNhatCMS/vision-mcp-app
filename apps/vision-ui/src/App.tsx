@@ -1,14 +1,15 @@
-// App.tsx — Vision Workbench web UI độc lập (ke-hoach-app.md §1.4/§4).
-// Gọi thẳng MCP server qua streamable-http (bridge.ts) — không cần host MCP Apps.
+// App.tsx — AOT Vision web UI độc lập (ke-hoach-app.md §1.4/§4).
+// Chạy như MCP App trong ChatGPT hoặc standalone qua streamable-http.
 // Layout §4.1: upload/paste/workspace | ảnh + bbox/crop | panel kết quả tab |
 // hàng nút tác vụ + ô câu hỏi + Run + "Send result to model".
-// "Send result to model" ở chế độ độc lập: COPY payload gọn vào clipboard
-// (không có host để đẩy vào model context) — ghi rõ trong UI.
+// "Send result to model" dùng updateModelContext trong MCP App, clipboard khi standalone.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { McpHttpClient, buildModelPayload, type AssetListItem, type AnalysisResult } from "./lib/bridge.js";
 import type { AnalysisTask } from "../../../shared/schemas/analysis.js";
 import { ImageView, type CropRelative, type LocalAnnotation } from "./components/ImageView.js";
 import { ResultPanel } from "./components/ResultPanel.js";
+import logoMark from "./aot-vision-mark.svg";
+import logoMarkWhite from "./aot-vision-mark-white.svg";
 
 const TASKS: { id: AnalysisTask; label: string; tool: string }[] = [
   { id: "inspect", label: "Describe", tool: "vision_inspect" },
@@ -311,7 +312,7 @@ export function App() {
     if (!result) return;
     const payload = buildModelPayload(result);
     try {
-      await navigator.clipboard.writeText(JSON.stringify(payload, null, 2));
+      await client?.updateModelContext(payload);
       setCopied(true);
       setTimeout(() => setCopied(false), 2500);
     } catch {
@@ -326,7 +327,12 @@ export function App() {
   return (
     <div className="app">
       <header>
-        <h1>Vision Workbench</h1>
+        <div className="brand-lockup">
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcSet={logoMarkWhite} />
+            <img src={logoMark} alt="AOT Vision" className="brand-mark" />
+          </picture>
+        </div>
         <span className={`conn ${connected === true ? "ok" : connected === false ? "bad" : ""}`}>
           {connected === true ? "● đã nối MCP server" : connected === false ? "● chưa nối được" : "● đang nối…"}
         </span>

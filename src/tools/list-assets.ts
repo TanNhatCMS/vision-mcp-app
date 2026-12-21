@@ -1,7 +1,4 @@
-// tools/list-assets.ts — liệt kê asset đã ingest (ke-hoach-app.md §3.4,
-// tool ĐỀ XUẤT THÊM trong kế hoạch — giữ lại vì web UI cần mục "Chọn ảnh
-// từ workspace": liệt kê ảnh đã upload trước đó).
-// Chỉ liệt kê asset đã ingest, KHÔNG duyệt filesystem server.
+// Liệt kê asset đã ingest; không duyệt filesystem server.
 
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/server";

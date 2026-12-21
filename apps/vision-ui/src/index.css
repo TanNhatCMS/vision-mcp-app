@@ -1,4 +1,4 @@
-/* Vision Workbench — CSS gọn, không font/CDN ngoài, đọc được cả light/dark. */
+/* AOT Vision — CSS gọn, không font/CDN ngoài, đọc được cả light/dark. */
 :root {
   color-scheme: light dark;
   --bg: #f4f4f2;
@@ -7,7 +7,8 @@
   --text: #1a1a1a;
   --muted: #666;
   --border: #ccc;
-  --accent: #0b5fff;
+  --accent: #f2a93b;
+  --accent-ink: #121417;
   --accent-text: #fff;
   --danger: #b3261e;
   --warn-bg: #fff4d6;
@@ -23,7 +24,7 @@
     --text: #eee;
     --muted: #aaa;
     --border: #444;
-    --accent: #5b8cff;
+    --accent: #f2a93b;
     --warn-bg: #3a2f00;
     --warn-text: #ffd97a;
   }
@@ -31,17 +32,20 @@
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
 .app { max-width: 1280px; margin: 0 auto; padding: 12px 16px 32px; }
-header { display: flex; align-items: baseline; gap: 12px; }
-header h1 { font-size: 20px; margin: 0; }
+.brand-lockup { display: flex; align-items: center; gap: 10px; }
+.brand-mark { width: 52px; height: 52px; flex: 0 0 auto; display: block; }
+header { display: flex; align-items: center; gap: 14px; }
+header h1 { font-size: 20px; line-height: 1.1; margin: 0; letter-spacing: -0.02em; }
+.brand-subtitle { display: block; color: var(--muted); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; margin-top: 2px; }
 .conn { font-size: 13px; color: var(--muted); }
 .conn.ok { color: #2e7d32; }
 .conn.bad { color: var(--danger); }
 button { cursor: pointer; border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 6px; padding: 6px 12px; font: inherit; }
 button:disabled { opacity: 0.5; cursor: not-allowed; }
 button.run:disabled { background: var(--surface-2); color: var(--muted); border-color: var(--border); }
-button.active { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+button.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 button.danger { color: var(--danger); border-color: var(--danger); }
-button.run { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 600; }
+button.run { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
 input, select { font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; }
 .server-row { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; margin: 12px 0; }
 .server-row label { display: flex; flex-direction: column; gap: 2px; font-size: 12px; color: var(--muted); }
@@ -67,7 +71,7 @@ main { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap:
 .bbox.annotation { border-color: var(--bbox-annotation); }
 .bbox.annotation span { background: var(--bbox-annotation); }
 .bbox.crop-draft { border: 2px dashed var(--accent); background: rgba(11, 95, 255, 0.12); }
-.crop-hint { position: absolute; top: 8px; left: 8px; background: var(--accent); color: #fff; font-size: 12px; padding: 3px 8px; border-radius: 4px; }
+.crop-hint { position: absolute; top: 8px; left: 8px; background: var(--accent); color: var(--accent-ink); font-size: 12px; padding: 3px 8px; border-radius: 4px; }
 .meta-line { color: var(--muted); font-size: 12px; margin: 6px 0; }
 .asset-actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
 .asset-actions input { flex: 1; min-width: 160px; }

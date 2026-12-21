@@ -1,7 +1,4 @@
-// tools/save-annotation.ts — lưu annotation (box/note) cho asset
-// (ke-hoach-app.md §3.4). Lưu vào bảng annotations.
-// kind=box bắt buộc có box (0–1000, validate chặt, không clamp);
-// kind=note bỏ qua box. text tối đa 2000 ký tự.
+// Lưu annotation dạng box hoặc note cho asset.
 
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/server";
@@ -34,8 +31,6 @@ export async function handleSaveAnnotation(service: VisionService, args: SaveAnn
       throw new Error(`box không hợp lệ: cần x_min < x_max và y_min < y_max (nhận ${x_min},${y_min},${x_max},${y_max}).`);
     }
   }
-  // VisionService không giữ db trực tiếp — annotations đi qua AssetStore/db.
-  // (AssetStore giữ VisionDb; thêm helper ở đây qua service.assets.)
   const id = service.assets.saveAnnotation(
     args.asset_id,
     args.kind,

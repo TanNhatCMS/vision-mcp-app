@@ -1,14 +1,7 @@
-// tools/vision-compare.ts — so sánh hai ảnh (đổi tên từ compare_images,
-// ke-hoach-app.md §3.2). Input mỗi ảnh: asset_id (ưu tiên) HOẶC đúng 1
-// nguồn image1_*/image2_*.
-// Thử multi-image trước (2 ảnh trong 1 request chat completions).
-// Nếu llama.cpp server từ chối multi-image (HTTP 400/422, response rỗng/sai
-// dạng) thì fallback trung thực: mô tả riêng từng ảnh rồi để VLM so sánh
-// qua text — phương pháp nào dùng được ghi trong meta.comparison_method.
-// Timeout/không tới được server thì lỗi luôn, không fallback (tránh dội thêm
-// tải lên server đang chết).
+// So sánh hai ảnh; thử multi-image trước và fallback khi server từ chối.
 
 import { z } from "zod";
+import { registerAppTool } from "@modelcontextprotocol/ext-apps/server";
 import type { McpServer } from "@modelcontextprotocol/server";
 import { VlmError } from "../vlm-client.js";
 import {
@@ -25,6 +18,7 @@ import {
   type VisionService,
 } from "../vision.js";
 import { INSPECT_PROMPT } from "./vision-inspect.js";
+import { VISION_APP_RESOURCE_URI } from "../app.js";
 
 export const COMPARE_PROMPT =
   "Compare these two images (the first image, then the second image). " +
@@ -65,10 +59,7 @@ export async function handleVisionCompare(
   service: VisionService,
   args: VisionCompareArgs,
 ): Promise<VisionToolOutput> {
-  // Mỗi ảnh compare downscale về VLM_COMPARE_LONG_EDGE (mặc định 512):
-  // 2 ảnh 768px prefill ~1800 token, tốc độ tụt còn ~5,9 token/s → vượt
-  // timeout 300s trên CPU flex (đo thật 27/11, lần 4 + 5). 2 ảnh 512px
-  // ≈ 900 token prompt, vừa 300s; so sánh tổng quan không cần 768px.
+  // Compare dùng giới hạn cạnh riêng để giảm kích thước request.
   const t1 = await resolveToolImage(
     service,
     args as unknown as Record<string, unknown>,
@@ -90,7 +81,7 @@ export async function handleVisionCompare(
     ask = await service.ask([t1.image, t2.image], prompt, args.max_tokens, { task: "compare" });
     method = "multi-image";
   } catch (err) {
-    // Chỉ fallback khi server từ chối multi-image; server chết/timeout thì lỗi luôn.
+    // Chỉ fallback khi server từ chối multi-image; lỗi kết nối vẫn được giữ nguyên.
     if (
       err instanceof VlmError &&
       (err.kind === "http" || err.kind === "bad-response" || err.kind === "empty")
@@ -130,7 +121,8 @@ export async function handleVisionCompare(
 }
 
 export function registerVisionCompareTool(server: McpServer, service: VisionService): void {
-  server.registerTool(
+  registerAppTool(
+    server,
     "vision_compare",
     {
       title: "Compare two images (Qwen2.5-VL)",
@@ -153,6 +145,7 @@ export function registerVisionCompareTool(server: McpServer, service: VisionServ
       }),
       outputSchema: visionOutputSchema,
       annotations: VISION_ANNOTATIONS,
+      _meta: { ui: { resourceUri: VISION_APP_RESOURCE_URI } },
     },
     async (args) => {
       try {

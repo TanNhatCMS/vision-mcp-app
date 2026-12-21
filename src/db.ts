@@ -1,7 +1,4 @@
-// db.ts — SQLite cho metadata asset + annotations + cache phân tích
-// (ke-hoach-app.md §3.3, thay cache in-memory src/cache.ts).
-// Dùng node:sqlite (Node 22.5+, flex chạy Node 26.12.1) — không cài thêm dep.
-// File: DATA_DIR/vision.db. Migration 001_init.sql chạy lúc mở (idempotent).
+// SQLite metadata cho asset, annotation và analysis cache.
 
 import { DatabaseSync } from "node:sqlite";
 
@@ -206,9 +203,7 @@ export class VisionDb {
   }
 }
 
-// CacheStore — lớp cache cho VisionService, interface giống LruCache.get/set
-// cũ để ít đụng code gọi (ke-hoach-app.md §3.3). Lưu result JSON + từng
-// thành phần của key thành cột riêng để tra cứu/invalidate đúng.
+// CacheStore lưu kết quả và các thành phần cache key trong SQLite.
 export class CacheStore {
   constructor(
     private readonly db: VisionDb,

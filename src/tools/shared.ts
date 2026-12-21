@@ -1,8 +1,4 @@
-// tools/shared.ts — shape + helper dùng chung cho tool vision.
-// Ưu tiên image_path (đường dẫn nội bộ) để tránh base64 phình request;
-// base64 vẫn nhận nhưng tốn băng thông/token hơn (ghi trong mô tả tool).
-// Sau refactor §1.4: mọi tool vision_* nhận thêm asset_id (ưu tiên nhất) —
-// ảnh đã ingest thì phân tích thẳng từ file đã lưu, không gửi lại base64.
+// Schema và helper dùng chung cho các tool vision.
 
 import { z } from "zod";
 import { resolveImageInput, type ResolvedImage } from "../image-input.js";
@@ -66,8 +62,7 @@ export const VISION_ANNOTATIONS = {
   openWorldHint: true,
 } as const;
 
-// Box cắt/annotate theo tọa độ 0–1000 và tỉ lệ 0–1 (dùng chung cho
-// create_crop + save_annotation; validate chặt, sai → lỗi, không clamp).
+// Box crop/annotation hỗ trợ hệ 0–1000 hoặc tỉ lệ 0–1.
 export const box1000Schema = z.object({
   x_min: z.number().int().min(0).max(1000),
   y_min: z.number().int().min(0).max(1000),

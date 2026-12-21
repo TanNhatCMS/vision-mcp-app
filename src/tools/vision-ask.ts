@@ -1,8 +1,7 @@
-// tools/vision-ask.ts — hỏi đáp về ảnh theo câu hỏi của user
-// (đổi tên từ answer_about_image, ke-hoach-app.md §3.2).
-// Input: asset_id (ưu tiên) HOẶC đúng 1 nguồn ảnh + question bắt buộc.
+// Hỏi đáp về một ảnh.
 
 import { z } from "zod";
+import { registerAppTool } from "@modelcontextprotocol/ext-apps/server";
 import type { McpServer } from "@modelcontextprotocol/server";
 import {
   VISION_ANNOTATIONS,
@@ -15,6 +14,7 @@ import {
 } from "./shared.js";
 import { toAnalysisResult, renderAnalysisText, visionOutputSchema, type VisionToolOutput } from "../contract.js";
 import { JSON_INSTRUCTION, type VisionService } from "../vision.js";
+import { VISION_APP_RESOURCE_URI } from "../app.js";
 
 export interface VisionAskArgs {
   asset_id?: string;
@@ -49,7 +49,8 @@ export async function handleVisionAsk(
 }
 
 export function registerVisionAskTool(server: McpServer, service: VisionService): void {
-  server.registerTool(
+  registerAppTool(
+    server,
     "vision_ask",
     {
       title: "Answer a question about an image (Qwen2.5-VL)",
@@ -70,6 +71,7 @@ export function registerVisionAskTool(server: McpServer, service: VisionService)
       }),
       outputSchema: visionOutputSchema,
       annotations: VISION_ANNOTATIONS,
+      _meta: { ui: { resourceUri: VISION_APP_RESOURCE_URI } },
     },
     async (args) => {
       try {

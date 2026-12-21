@@ -1,6 +1,4 @@
-// config.ts — đọc + validate env cho vlm-vision.
-// VLM_BASE_URL bắt buộc (không mặc định, không hardcode host).
-// Mọi giá trị khác có mặc định theo ke-hoach.md §4.4.
+// Đọc và validate cấu hình từ biến môi trường.
 
 import path from "node:path";
 
@@ -23,11 +21,10 @@ export interface VlmVisionConfig {
   mcpTransport: McpTransport;
   mcpHttpHost: string;
   mcpHttpPort: number;
-  // Thư mục dữ liệu (SQLite vision.db + assets). Mặc định ./data tính từ
-  // thư mục làm việc khi chạy server.
+// Thư mục dữ liệu mặc định là ./data của thư mục chạy server.
   dataDir: string;
   assetDir: string;
-  // Bearer token bắt buộc khi streamable-http bind ngoài loopback (§3.3).
+// HTTP bind ngoài loopback phải có bearer token.
   mcpHttpToken: string | undefined;
 }
 
@@ -93,26 +90,16 @@ export function loadConfig(env: Record<string, string | undefined>): VlmVisionCo
     vlmBaseUrl: baseUrl,
     vlmModel: (env.VLM_MODEL ?? "local-vlm").trim() || "local-vlm",
     vlmApiKey: (env.VLM_API_KEY ?? "").trim() || undefined,
-    // Mặc định 300s (không phải 120s): đo thật 27/11 — ảnh 768px cần 1658
-    // token prompt, prefill trên CPU flex ~14 token/s ≈ 118s, chưa kể
-    // generation; 120s timeout làm mọi lượt ảnh thật đều chết giữa chừng.
-    // Bench gốc cũng dùng 300s. Host mạnh hơn thì hạ qua env.
+// Timeout mặc định đủ lớn cho VLM chạy trên CPU; có thể ghi đè qua env.
     vlmTimeoutMs: parseIntEnv(env.VLM_TIMEOUT_MS, "VLM_TIMEOUT_MS", 300_000, 1_000, 600_000),
     vlmMaxImageBytes: parseIntEnv(env.VLM_MAX_IMAGE_BYTES, "VLM_MAX_IMAGE_BYTES", 10_485_760, 1_024, 100_663_296),
-    // Mặc định 768 (không phải 1280): đo thật 27/11 — ảnh 1280px cần 2394–4476
-    // token, vượt context -c 2048 của llama-server bench; 768px ≈ 750 token ảnh
-    // + prompt + max_tokens vừa trong 2048. Host chạy -c lớn hơn thì nới qua env.
+// Giới hạn cạnh ảnh mặc định để giữ request trong context của VLM.
     vlmMaxLongEdge: parseIntEnv(env.VLM_MAX_LONG_EDGE, "VLM_MAX_LONG_EDGE", 768, 256, 4096),
-    // Cạnh dài nhất cho MỖI ảnh của compare_images (mặc định 512, nhỏ hơn
-    // 768): đo thật 27/11 — 2 ảnh 768px cần prefill ~1800 token, tốc độ
-    // prefill tụt còn ~5,9 token/s khi prompt dài → vượt timeout 300s trước
-    // khi sinh xong. 2 ảnh 512px ≈ 670 token ảnh + prompt ≈ 900 token,
-    // prefill ~70s, vừa 300s. So sánh tổng quan không cần chi tiết 768px.
+// Compare dùng cạnh nhỏ hơn cho mỗi ảnh để giảm kích thước request.
     vlmCompareLongEdge: parseIntEnv(env.VLM_COMPARE_LONG_EDGE, "VLM_COMPARE_LONG_EDGE", 512, 256, 1024),
     vlmQueueMax: parseIntEnv(env.VLM_QUEUE_MAX, "VLM_QUEUE_MAX", 5, 1, 20),
     vlmFetchTimeoutMs: parseIntEnv(env.VLM_FETCH_TIMEOUT_MS, "VLM_FETCH_TIMEOUT_MS", 30_000, 1_000, 120_000),
-    // Mặc định 500 hàng SQLite (ke-hoach-app.md §3.3) thay cho 100 entry
-    // in-memory cũ — cache bền qua restart nên giữ được nhiều hơn.
+// Giới hạn cache SQLite mặc định là 500 hàng.
     vlmCacheMaxEntries: parseIntEnv(env.VLM_CACHE_MAX_ENTRIES, "VLM_CACHE_MAX_ENTRIES", 500, 0, 1000),
     allowPrivateImageUrl: parseBoolEnv(env.ALLOW_PRIVATE_IMAGE_URL, false),
     mcpTransport: transportRaw as McpTransport,

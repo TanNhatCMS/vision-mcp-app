@@ -1,11 +1,4 @@
-// contract.ts — mapping từ VisionResult nội bộ sang contract AnalysisResult
-// trả cho model/App (ke-hoach-app.md §3.3).
-// - bbox nội bộ 0–1000 (int) → tương đối 0–1, làm tròn 2 chữ số, tại biên này.
-//   vision.ts KHÔNG đổi.
-// - ocr.blocks v1 = tách theo dòng của ocr_text, bbox luôn null (không bịa
-//   tọa độ — prompt VLM hiện tại không trả tọa độ block).
-// - Output tool = AnalysisResult + meta (usage/elapsed_ms/image/crop/
-//   comparison_method) để model + gate cũ vẫn thấy đủ thông tin chẩn đoán.
+// Map kết quả nội bộ sang contract AnalysisResult trả cho model/UI.
 
 import { z } from "zod";
 import {

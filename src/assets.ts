@@ -1,10 +1,4 @@
-// assets.ts — asset store (ke-hoach-app.md §3.3).
-// Ảnh lưu trên local disk, đặt tên theo nội dung: <sha256>.<ext>
-// (content-addressed → upload trùng không tạo file mới, dedup miễn phí).
-// Không dùng tên gốc của user làm tên file (tránh traversal + trùng tên).
-// Thumbnail: sharp, cạnh dài 320px, JPEG q80, lưu cạnh asset.
-// Metadata trong SQLite (bảng assets). Không có URL public tới file —
-// asset chỉ đọc qua tool/resource của chính server này.
+// Asset store: content-addressed files, thumbnails và metadata SQLite.
 
 import { promises as fs } from "node:fs";
 import path from "node:path";
@@ -20,7 +14,7 @@ export interface AssetRecord extends AssetRow {}
 const BASE32_ALPHABET = "abcdefghijklmnopqrstuvwxyz234567";
 const THUMB_LONG_EDGE = 320;
 
-// asset_id = img_ + 12 ký tự base32 của 60 bit đầu sha256.
+// Tạo asset_id ổn định từ SHA-256 của ảnh.
 export function assetIdFromSha256(sha256: string): string {
   const bytes = Buffer.from(sha256.slice(0, 16), "hex"); // 8 byte = 64 bit
   let out = "";
@@ -56,7 +50,7 @@ export class AssetStore {
     return this.assetDir;
   }
 
-  // Ingest byte ảnh gốc → asset (dedup theo sha256). origin: upload/path/url/crop.
+  // Ingest ảnh và deduplicate theo SHA-256.
   async ingest(buf: Buffer, origin: string, parentAssetId: string | null = null): Promise<AssetRow> {
     const format = detectImageFormat(buf);
     if (!format) {
@@ -89,7 +83,7 @@ let meta: Metadata;
       throw new Error("không đọc được kích thước ảnh (file hỏng hoặc định dạng không hỗ trợ).");
     }
 
-    // Ghi file nếu chưa có (2 tiến trình ingest trùng nhau: "wx" thua thì thôi).
+    // Chỉ tiến trình ghi đầu tiên tạo file; ingest trùng vẫn hợp lệ.
     try {
       await fs.writeFile(filePath, buf, { flag: "wx" });
     } catch (err) {
@@ -103,7 +97,7 @@ let meta: Metadata;
       await fs.writeFile(thumbPath, thumb, { flag: "wx" });
     } catch (err) {
       if ((err as NodeJS.ErrnoException).code !== "EEXIST") {
-        // Thumbnail lỗi thì không chặn ingest — đọc thumb sẽ sinh lại sau.
+    // Lỗi thumbnail không làm thất bại ingest; sẽ tạo lại khi đọc.
         console.error(`asset ${assetId}: không tạo được thumbnail: ${err instanceof Error ? err.message : String(err)}`);
       }
     }
@@ -129,7 +123,7 @@ let meta: Metadata;
     return this.db.getAsset(assetId);
   }
 
-  // Annotation: lưu + liệt kê (bảng annotations; box lưu dạng JSON 0–1000).
+  // Lưu và liệt kê annotation của asset.
   saveAnnotation(assetId: string, kind: string, boxJson: string | null, text: string): number {
     return this.db.insertAnnotation(assetId, kind, boxJson, text);
   }
@@ -146,13 +140,13 @@ let meta: Metadata;
     return fs.readFile(asset.path);
   }
 
-  // Đọc thumbnail (320px). Nếu file thumb mất thì sinh lại từ ảnh gốc.
+  // Đọc thumbnail và tạo lại nếu file thumbnail không còn.
   async readThumbnail(asset: AssetRow, size: number = THUMB_LONG_EDGE): Promise<Buffer> {
     if (size === THUMB_LONG_EDGE) {
       try {
         return await fs.readFile(asset.thumb_path);
       } catch {
-        // Rơi xuống sinh lại bên dưới.
+        // Tiếp tục tạo lại thumbnail từ ảnh gốc.
       }
     }
     const buf = await this.readFile(asset);
@@ -162,9 +156,7 @@ let meta: Metadata;
       .toBuffer();
   }
 
-  // Xóa asset: file gốc + thumbnail + annotations + hàng cache của asset.
-  // KHÔNG xóa cascade crop con — crop con là asset độc lập, user xóa riêng
-  // (ke-hoach-app.md §3.4).
+  // Xóa asset và dữ liệu phụ trợ; crop con là asset độc lập.
   async delete(assetId: string): Promise<boolean> {
     const asset = this.db.getAsset(assetId);
     if (!asset) return false;

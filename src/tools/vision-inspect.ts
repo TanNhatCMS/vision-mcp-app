@@ -1,12 +1,7 @@
-// tools/vision-inspect.ts — mô tả tổng quan một ảnh (đổi tên từ inspect_image,
-// ke-hoach-app.md §3.2). Prompt mặc định tiếng Anh (theo bench); caller truyền
-// prompt tiếng Việt vào field prompt để nhận mô tả tiếng Việt.
-// Input: asset_id (ưu tiên) HOẶC đúng 1 trong image_base64/image_path/image_url
-// (auto-ingest thành asset). Output: contract AnalysisResult + meta.
-// Nếu asset là crop (có parent_asset_id) thì dùng prompt crop ngắn (2–3 câu)
-// để tránh cắt JSON ở trần max_tokens — giữ nguyên fix vòng sửa 27/11.
+// Mô tả tổng quan một ảnh; crop dùng prompt ngắn hơn.
 
 import { z } from "zod";
+import { registerAppTool } from "@modelcontextprotocol/ext-apps/server";
 import type { McpServer } from "@modelcontextprotocol/server";
 import {
   VISION_ANNOTATIONS,
@@ -23,6 +18,7 @@ import {
   JSON_INSTRUCTION,
   type VisionService,
 } from "../vision.js";
+import { VISION_APP_RESOURCE_URI } from "../app.js";
 
 export const INSPECT_PROMPT =
   "Describe this image in detail: what it shows, the main objects and people, " +
@@ -34,8 +30,7 @@ export const INSPECT_PROMPT =
   "put anything you are unsure about in uncertainties. " +
   JSON_INSTRUCTION;
 
-// Prompt riêng cho vùng crop (giữ nguyên từ crop_and_inspect cũ): summary
-// ngắn 2–3 câu để không chạm trần max_tokens (fix cắt JSON 27/11).
+// Prompt riêng cho crop để giới hạn độ dài summary.
 export const CROP_INSPECT_PROMPT =
   "This image is a crop of a larger image. Describe only what is visible in this crop in detail: " +
   "what it shows, the main objects and people, any visible text (transcribe it exactly), colors, and composition. " +
@@ -75,7 +70,8 @@ export async function handleVisionInspect(
 }
 
 export function registerVisionInspectTool(server: McpServer, service: VisionService): void {
-  server.registerTool(
+  registerAppTool(
+    server,
     "vision_inspect",
     {
       title: "Inspect image (Qwen2.5-VL)",
@@ -90,6 +86,7 @@ export function registerVisionInspectTool(server: McpServer, service: VisionServ
       inputSchema: z.object({ ...assetIdShape, ...imageSourceShape, ...extraPromptShape }),
       outputSchema: visionOutputSchema,
       annotations: VISION_ANNOTATIONS,
+      _meta: { ui: { resourceUri: VISION_APP_RESOURCE_URI } },
     },
     async (args) => {
       try {

@@ -1,0 +1,8 @@
+# Copy to cloudflared.yml and replace the tunnel ID, credential path and hostname.
+tunnel: <tunnel-id>
+credentials-file: C:\\Users\\<user>\\.cloudflared\\<tunnel-id>.json
+
+ingress:
+  - hostname: vision.example.com
+    service: http://127.0.0.1:18082
+  - service: http_status:404

@@ -83,7 +83,7 @@ let app;
 let dataDir;
 try {
   const vlmPort = await listen(vlm);
-  dataDir = await mkdtemp(path.join(os.tmpdir(), "vlm-vision-e2e-"));
+  dataDir = await mkdtemp(path.join(os.tmpdir(), "aot-vision-e2e-"));
   const portProbe = createServer();
   const appPort = await listen(portProbe);
   await new Promise((resolve) => portProbe.close(resolve));
@@ -112,14 +112,14 @@ try {
   assert(health.status === "ok", "health endpoint did not return ok");
 
   const ui = await (await fetch(baseUrl)).text();
-  assert(ui.includes("Vision Workbench"), "root did not serve the built UI");
+  assert(ui.includes("AOT Vision"), "root did not serve the built UI");
 
   const initialized = await rpc(baseUrl, "initialize", {
     protocolVersion: "2024-11-05",
     capabilities: {},
     clientInfo: { name: "e2e", version: "1.0.0" },
   });
-  assert(initialized.serverInfo?.name === "vlm-vision", "MCP initialize returned wrong server");
+  assert(initialized.serverInfo?.name === "AOT Vision", "MCP initialize returned wrong server");
 
   const tools = await rpc(baseUrl, "tools/list", {});
   const names = new Set(tools.tools.map((tool) => tool.name));

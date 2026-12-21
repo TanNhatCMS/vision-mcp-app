@@ -18,7 +18,7 @@ try {
   await access(serverPath);
   await access(uiPath);
 } catch (error) {
-  console.error(`Thiếu file ${error?.path ?? "build artifact"}. Chạy "npm run demo:ui:build" trước.`);
+  console.error(`Thiếu file ${error?.path ?? "build artifact"}. Chạy "bun run demo:ui:build" trước.`);
   process.exit(1);
 }
 

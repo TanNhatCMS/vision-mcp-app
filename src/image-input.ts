@@ -1,7 +1,4 @@
-// image-input.ts — resolve đúng 1 trong 3 nguồn ảnh → data URL + metadata.
-// Quy tắc (ke-hoach.md §4.1/§4.3/§9): gửi ảnh gốc, KHÔNG tiền xử lý;
-// chỉ downscale giữ tỷ lệ khi cạnh dài nhất vượt VLM_MAX_LONG_EDGE;
-// không lưu ảnh xuống đĩa; không log byte ảnh.
+// Resolve một nguồn ảnh thành data URL và metadata; chỉ downscale khi cần.
 
 import { promises as fs } from "node:fs";
 import path from "node:path";
@@ -28,11 +25,9 @@ export interface ResolvedImage {
   downscaled: boolean;
   originalWidth: number;
   originalHeight: number;
-  // SHA-256 của đúng byte đã gửi lên VLM (sau downscale nếu có) — khóa cache.
+// SHA-256 của byte gửi lên VLM, dùng làm cache key.
   hash: string;
-  // Byte gốc trước downscale — asset store lưu đúng byte này để giữ độ
-  // phân giải gốc (ảnh gửi VLM có thể đã downscale). Với crop, đây là
-  // byte vùng đã cắt.
+// Byte gốc để asset store giữ nguyên độ phân giải.
   sourceBytes: Buffer;
 }
 
@@ -137,7 +132,7 @@ async function fetchImageWithRedirects(
       res = await (deps.fetchImpl ?? fetch)(current, {
         redirect: "manual",
         signal: AbortSignal.timeout(deps.fetchTimeoutMs),
-        headers: { "User-Agent": "vlm-vision/0.1.0" },
+        headers: { "User-Agent": "aot-vision/0.2.0" },
       });
     } catch (err) {
       if (err instanceof Error && (err.name === "TimeoutError" || err.name === "AbortError")) {
@@ -204,7 +199,7 @@ let meta: Metadata;
   let outWidth = width;
   let outHeight = height;
   if (Math.max(width, height) > maxLongEdge) {
-    // Chỉ downscale giữ tỷ lệ, không xử lý gì thêm (bài học bench: không threshold/upscale).
+    // Chỉ downscale giữ tỷ lệ; không áp dụng thêm image processing.
     try {
       const resized = sharp(buf).resize({
         width: maxLongEdge,
@@ -242,8 +237,7 @@ let meta: Metadata;
   };
 }
 
-// Resolve trực tiếp từ buffer (upload_image / create_crop dùng; không qua
-// đường dẫn hay URL). Validate y hệt resolveImageInput.
+// Resolve trực tiếp từ buffer với cùng validation như resolveImageInput.
 export async function resolveImageBuffer(
   buf: Buffer,
   source: ImageSource,
@@ -268,8 +262,7 @@ export interface CropRelative {
   height: number;
 }
 
-// Cắt một vùng của ảnh đã resolve (theo box 0–1000 hoặc tỉ lệ 0–1).
-// Box không hợp lệ (ngoài ảnh, rỗng, đảo chiều) → lỗi, không clamp lặng lẽ.
+// Cắt ảnh theo box 0–1000 hoặc tỉ lệ 0–1; box sai sẽ báo lỗi.
 export async function cropResolvedImage(
   image: ResolvedImage,
   crop: { box?: CropBox1000; relative?: CropRelative },

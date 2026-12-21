@@ -5,9 +5,9 @@
 import { spawn } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 
-const DIST = '/home/kietnt/vlm-vision-mcp/dist/index.js';
-const FX = '/home/kietnt/vlm-vision-mcp/tests/fixtures';
-const OUT = '/home/kietnt/vlm-vision-mcp/tests/integration/tester-probe.json';
+const DIST = '/home/kietnt/aot-vision-mcp/dist/index.js';
+const FX = '/home/kietnt/aot-vision-mcp/tests/fixtures';
+const OUT = '/home/kietnt/aot-vision-mcp/tests/integration/tester-probe.json';
 const CALL_TIMEOUT_MS = 330_000;
 
 const logLines = [];

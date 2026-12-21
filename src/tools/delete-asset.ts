@@ -1,9 +1,4 @@
-// tools/delete-asset.ts — xóa asset (ke-hoach-app.md §3.4).
-// Xóa file gốc + thumbnail + annotations + hàng cache của asset.
-// KHÔNG xóa cascade crop con — crop con là asset độc lập, user xóa riêng.
-// Tool destructive: chỉ web UI/App gọi, không cho model dùng làm tool
-// thường xuyên (ở chế độ server-only chưa có visibility ["app"] — xem
-// thay-doi-app.md; single-user local, rủi ro chấp nhận được ở MVP).
+// Xóa asset và dữ liệu phụ trợ; crop con là asset độc lập.
 
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/server";

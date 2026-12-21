@@ -11,5 +11,9 @@ node_modules/
 apps/vision-ui/node_modules/
 models/
 .env
+cloudflared*.log
+cloudflared.yml
+cloudflared*.json
 # Log chạy local.
 *.log
+cloudflared.yml

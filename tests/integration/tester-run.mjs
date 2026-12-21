@@ -1,16 +1,16 @@
 // tester-run.mjs — integration test ĐỘC LẬP của Tester (chặng 3/4).
 // Client MCP JSON-RPC tối giản tự viết (không dùng lại run.mjs của Coder).
 // Chạy TRÊN FLEX: node tester-run.mjs
-//   - MCP server: /home/kietnt/vlm-vision-mcp/dist/index.js (stdio)
+//   - MCP server: /home/kietnt/aot-vision-mcp/dist/index.js (stdio)
 //   - VLM stand-in: http://127.0.0.1:8080/v1 (container vlm-test)
 // Kết quả: tester-results.json + tester-run.log cùng thư mục.
 import { spawn } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 
-const DIST = '/home/kietnt/vlm-vision-mcp/dist/index.js';
-const FX = '/home/kietnt/vlm-vision-mcp/tests/fixtures';
-const OUT_JSON = '/home/kietnt/vlm-vision-mcp/tests/integration/tester-results.json';
-const OUT_LOG = '/home/kietnt/vlm-vision-mcp/tests/integration/tester-run.log';
+const DIST = '/home/kietnt/aot-vision-mcp/dist/index.js';
+const FX = '/home/kietnt/aot-vision-mcp/tests/fixtures';
+const OUT_JSON = '/home/kietnt/aot-vision-mcp/tests/integration/tester-results.json';
+const OUT_LOG = '/home/kietnt/aot-vision-mcp/tests/integration/tester-run.log';
 const VLM = 'http://127.0.0.1:8080/v1';
 const DEAD = 'http://127.0.0.1:9/v1';
 const CALL_TIMEOUT_MS = 330_000;

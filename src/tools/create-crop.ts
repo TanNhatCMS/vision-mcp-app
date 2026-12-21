@@ -1,8 +1,4 @@
-// tools/create-crop.ts — cắt một vùng của asset thành asset mới
-// (ke-hoach-app.md §3.4; tách từ tool crop_and_inspect cũ).
-// Crop server-side bằng sharp từ asset gốc đã lưu (dùng lại cropResolvedImage).
-// Crop là asset mới có parent_asset_id. KHÔNG gọi VLM — phân tích vùng crop
-// là việc của vision_inspect với asset_id của crop.
+// Tạo asset crop từ asset gốc; không gọi VLM.
 
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/server";

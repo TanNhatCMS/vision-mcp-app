@@ -1,10 +1,4 @@
-// vision.ts — lớp dịch vụ chung cho cả 6 tool.
-// - Một shape response chung (summary/objects/ocr_text/observations/
-//   uncertainties/confidence) + meta (model, usage, elapsed_ms, cached).
-// - Ép VLM trả JSON đúng shape qua prompt; parse lenient + validate box
-//   (box sai → bỏ tọa độ + ghi uncertainties, KHÔNG bịa tọa độ).
-// - Cache LRU theo image_hash + prompt + model_version.
-// - confidence là số 0–1 do VLM TỰ ĐÁNH GIÁ qua prompt (không phải đo thật).
+// Dịch vụ chung cho các tool vision, gồm parse, validate và cache kết quả.
 
 import crypto from "node:crypto";
 import { z } from "zod";
@@ -24,13 +18,7 @@ export const JSON_INSTRUCTION =
   "confidence is your own self-assessed confidence (0-1), not a measured value. " +
   "If you are unsure about an object's bounding box, return box null for that object instead of guessing coordinates.";
 
-// JSON instruction riêng cho compare_images: KHÔNG có field "objects".
-// Đo thật 27/11: dặn "leave objects empty (at most 3)" trong prompt
-// compare vẫn bị model phớt lờ — model sinh objects kèm box rồi chạm
-// trần max_tokens, JSON cắt dở (Tester case 9, 768 token). Bỏ hẳn
-// objects khỏi shape yêu cầu thì model không tốn token cho nó nữa;
-// parser (vlmJsonSchema) đã để objects optional nên response không có
-// objects vẫn parse sạch.
+// Compare không yêu cầu objects để giảm kích thước response.
 export const COMPARE_JSON_INSTRUCTION =
   "Respond with ONLY a JSON object (no markdown fences, no extra text) with this exact shape: " +
   '{"summary": string, "ocr_text": string, "observations": [string], "uncertainties": [string], "confidence": number 0-1 or null}. ' +
@@ -92,9 +80,7 @@ export const visionResultSchema = z.object({
 
 export type VisionResult = z.infer<typeof visionResultSchema>;
 
-// Schema lenient để parse JSON thô của VLM (field thiếu → mặc định rỗng).
-// Box chấp nhận cả 2 dạng VLM hay trả: object {x_min,...} và mảng
-// [x_min, y_min, x_max, y_max] (Qwen2.5-VL trên stand-in trả dạng mảng).
+// Schema lenient: field thiếu dùng mặc định; box nhận object hoặc mảng.
 const boxObjectSchema = z.object({
   x_min: z.number(),
   y_min: z.number(),
@@ -140,15 +126,7 @@ function normalizeBox(box: VlmBoxInput): { x_min: number; y_min: number; x_max: 
   return box;
 }
 
-// --- Trích JSON chịu lỗi (F2, vòng sửa App 1) ---
-// VLM hay trả JSON sai cú pháp (thiếu `]` đóng mảng) hoặc bị cắt dở ở trần
-// max_tokens. Parser cũ (first-`{` → last-`}`, một lần JSON.parse) vứt bỏ
-// toàn bộ kết quả trong cả hai trường hợp, rồi parseVisionJson đổ JSON thô
-// vào summary cho user đọc. Parser mới: brace-matching + vá lỗi xác định
-// (thiếu closer / chuỗi cắt dở / phẩy thừa), kiểm chứng bằng JSON.parse +
-// vlmJsonSchema — chỉ nhận bản vá nào parse được VÀ khớp shape.
-// Không phụ thuộc thông báo lỗi của JSON.parse (Bun/JSC không cho vị trí
-// lỗi, Node/V8 có) nên chạy giống nhau trên cả hai engine.
+// Trích JSON chịu lỗi: xử lý fence, JSON bị cắt và một số lỗi cú pháp an toàn.
 
 const FALLBACK_SUMMARY_TRUNCATED =
   "VLM trả kết quả nhưng JSON bị cắt dở ở giới hạn token nên chỉ trích được một phần — xem uncertainties.";
@@ -254,9 +232,7 @@ function repairCandidates(s: string): string[] {
     const closers = [...info.stack].reverse().map((c) => (c === "{" ? "}" : "]")).join("");
     push(s + closers);
   }
-  // 3. Thiếu closer giữa chừng: chèn closer trước dấu phẩy, thử từ cuối lên
-  // đầu (điểm lỗi thường nằm gần cuối chuỗi). Closer theo container trên
-  // cùng của stack tại dấu phẩy đó.
+  // 3. Thử chèn closer trước các dấu phẩy từ cuối về đầu.
   const commas = [...info.commas].reverse().slice(0, 12);
   for (const cpos of commas) {
     const at = scanJsonStructure(s, cpos);
@@ -383,8 +359,7 @@ export function parseVisionJson(rawText: string): Omit<VisionResult, "meta"> {
   const uncertainties: string[] = [];
   const { value: parsed, truncated } = extractJsonObjectDetailed(rawText);
   if (parsed === null) {
-    // Không parse được JSON (kể cả sau khi vá). Không đổ JSON thô vào summary:
-    // trích field summary nếu còn nguyên, nếu không thì câu thân thiện.
+    // Không đổ JSON thô vào summary khi parse thất bại.
     const summaryField = extractSummaryField(rawText);
     if (truncated) {
       return {
@@ -406,7 +381,7 @@ export function parseVisionJson(rawText: string): Omit<VisionResult, "meta"> {
         confidence: null,
       };
     }
-    // Text thường, không phải JSON → giữ hành vi cũ (summary = text thô).
+    // Text thường được giữ nguyên làm summary.
     return {
       summary: rawText.trim().slice(0, 4000),
       objects: [],
@@ -421,7 +396,7 @@ export function parseVisionJson(rawText: string): Omit<VisionResult, "meta"> {
   }
   const checked = vlmJsonSchema.safeParse(parsed);
   if (!checked.success) {
-    // JSON parse được nhưng không khớp shape: vẫn lấy summary nếu có.
+    // JSON sai shape vẫn được giữ summary nếu có.
     const summaryField =
       typeof parsed === "object" && parsed !== null && typeof (parsed as Record<string, unknown>).summary === "string"
         ? ((parsed as Record<string, unknown>).summary as string)
@@ -440,8 +415,7 @@ export function parseVisionJson(rawText: string): Omit<VisionResult, "meta"> {
   }
   const v = checked.data;
   const resultUncertainties = [...(v.uncertainties ?? []), ...uncertainties];
-  // JSON vá từ text bị cắt dở: nội dung đã trích vẫn dùng được, nhưng phải
-  // ghi rõ là có thể thiếu (không im lặng coi như đầy đủ).
+  // Kết quả từ JSON bị cắt phải ghi rõ là có thể thiếu.
   if (truncated) resultUncertainties.push(UNCERTAINTY_TRUNCATED);
   const objects = (v.objects ?? []).map((o) => ({
     label: o.label,
@@ -469,9 +443,7 @@ export function buildCacheKey(model: string, prompt: string, imageHashes: string
   return `${model}:${promptHash(prompt)}:${imageHashes.join("+")}`;
 }
 
-// Interface cache phân tích — implement thật là CacheStore (SQLite, src/db.ts).
-// Giữ giống LruCache.get/set cũ để ít đụng code gọi; set nhận thêm từng
-// thành phần của key để lưu thành cột riêng (tra cứu/invalidate đúng).
+// Interface cache phân tích; implementation hiện tại dùng SQLite.
 export interface AnalysisCache {
   readonly enabled: boolean;
   readonly size: number;
@@ -498,10 +470,7 @@ export interface AskResult {
 export interface AskOptions {
   // Task đang chạy (inspect/ocr/ask/detect/compare) — lưu thành cột cache.
   task?: string;
-  // Khóa crop: "" nếu không crop, ngược lại "box:x,y,x,y" hoặc
-  // "relative:..." hoặc "crop-of:<parent_asset_id>" — một phần của key
-  // theo yêu cầu user (ke-hoach-app.md §3.3). Crop đổi hash ảnh nên key
-  // vốn đã khác; cột này để tra cứu/invalidate tường minh.
+  // Crop key dùng để tra cứu và invalidate cache rõ ràng.
   cropKey?: string;
 }
 

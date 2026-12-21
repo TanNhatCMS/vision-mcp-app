@@ -1,9 +1,4 @@
-// tools/get-thumbnail.ts — lấy thumbnail JPEG của asset (ke-hoach-app.md §3.4).
-// Trả base64 thumbnail CHO WEB UI (không qua model — ở chế độ server-only,
-// tool này là tool thường để web UI gọi qua streamable-http; khi App UI
-// (MCP Apps) làm sau thì gắn visibility ["app"]).
-// Thumbnail mặc định 320px (file đã sinh lúc upload); size khác sinh lại
-// từ ảnh gốc.
+// Trả thumbnail JPEG dạng base64 cho UI.
 
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/server";

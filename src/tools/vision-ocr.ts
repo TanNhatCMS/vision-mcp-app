@@ -1,8 +1,7 @@
-// tools/vision-ocr.ts — OCR: trích toàn bộ chữ trong ảnh (đổi tên từ
-// extract_text, ke-hoach-app.md §3.2). ocr.text là field chính.
-// Input: asset_id (ưu tiên) HOẶC đúng 1 trong image_base64/image_path/image_url.
+// Trích chữ trong ảnh; ocr.text là field chính.
 
 import { z } from "zod";
+import { registerAppTool } from "@modelcontextprotocol/ext-apps/server";
 import type { McpServer } from "@modelcontextprotocol/server";
 import {
   VISION_ANNOTATIONS,
@@ -15,6 +14,7 @@ import {
 } from "./shared.js";
 import { toAnalysisResult, renderAnalysisText, visionOutputSchema, type VisionToolOutput } from "../contract.js";
 import { JSON_INSTRUCTION, type VisionService } from "../vision.js";
+import { VISION_APP_RESOURCE_URI } from "../app.js";
 
 export const EXTRACT_TEXT_PROMPT =
   "Transcribe ALL text visible in this image exactly, preserving line breaks as much as possible. " +
@@ -58,7 +58,8 @@ export async function handleVisionOcr(
 }
 
 export function registerVisionOcrTool(server: McpServer, service: VisionService): void {
-  server.registerTool(
+  registerAppTool(
+    server,
     "vision_ocr",
     {
       title: "Extract text from image (OCR, Qwen2.5-VL)",
@@ -81,6 +82,7 @@ export function registerVisionOcrTool(server: McpServer, service: VisionService)
       }),
       outputSchema: visionOutputSchema,
       annotations: VISION_ANNOTATIONS,
+      _meta: { ui: { resourceUri: VISION_APP_RESOURCE_URI } },
     },
     async (args) => {
       try {

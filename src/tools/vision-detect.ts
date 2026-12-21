@@ -1,11 +1,7 @@
-// tools/vision-detect.ts — liệt kê đối tượng + bounding box (đổi tên từ
-// detect_objects, ke-hoach-app.md §3.2). Box trả ra ở dạng tương đối 0–1
-// (map ở biên — xem src/contract.ts); nội bộ VLM vẫn dùng hệ 0–1000.
-// Box do VLM trả được validate chặt: sai → bỏ tọa độ + ghi uncertainties,
-// KHÔNG BAO GIỜ bịa tọa độ. Độ tin cậy box phải kiểm chứng thực nghiệm —
-// tool không cam kết box chính xác tuyệt đối.
+// Liệt kê đối tượng và bounding box; box sai sẽ bị loại, không tự bịa.
 
 import { z } from "zod";
+import { registerAppTool } from "@modelcontextprotocol/ext-apps/server";
 import type { McpServer } from "@modelcontextprotocol/server";
 import {
   VISION_ANNOTATIONS,
@@ -18,6 +14,7 @@ import {
 } from "./shared.js";
 import { toAnalysisResult, renderAnalysisText, visionOutputSchema, type VisionToolOutput } from "../contract.js";
 import { COORD_SYSTEM, JSON_INSTRUCTION, type VisionService } from "../vision.js";
+import { VISION_APP_RESOURCE_URI } from "../app.js";
 
 export const DETECT_OBJECTS_PROMPT =
   "List every distinct object you can see in this image. " +
@@ -62,7 +59,8 @@ export async function handleVisionDetect(
 }
 
 export function registerVisionDetectTool(server: McpServer, service: VisionService): void {
-  server.registerTool(
+  registerAppTool(
+    server,
     "vision_detect",
     {
       title: "Detect objects in image (Qwen2.5-VL)",
@@ -86,6 +84,7 @@ export function registerVisionDetectTool(server: McpServer, service: VisionServi
       }),
       outputSchema: visionOutputSchema,
       annotations: VISION_ANNOTATIONS,
+      _meta: { ui: { resourceUri: VISION_APP_RESOURCE_URI } },
     },
     async (args) => {
       try {

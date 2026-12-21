@@ -4,8 +4,8 @@
 // Probe: GET /health, rồi POST /mcp (initialize + tools/call inspect_image cat.jpg).
 // Ghi tester-http.json cùng thư mục.
 const BASE = 'http://127.0.0.1:18082';
-const FX = '/home/kietnt/vlm-vision-mcp/tests/fixtures';
-const OUT = '/home/kietnt/vlm-vision-mcp/tests/integration/tester-http.json';
+const FX = '/home/kietnt/aot-vision-mcp/tests/fixtures';
+const OUT = '/home/kietnt/aot-vision-mcp/tests/integration/tester-http.json';
 const { writeFileSync } = await import('node:fs');
 
 const results = [];

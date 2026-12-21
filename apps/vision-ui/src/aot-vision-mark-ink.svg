@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">
+  <title id="title">AOT Vision</title>
+  <desc id="desc">Ink AoT terminal chip mark with an amber vision lens</desc>
+  <g fill="none" stroke="#121417" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="36" y="36" width="184" height="184" rx="28" stroke-width="12"/>
+    <path d="M100 10V30M156 10V30M100 226V246M156 226V246M10 100H30M10 156H30M226 100H246M226 156H246" stroke-width="10"/>
+    <path d="M64 70L86 88L64 106M96 106H120" stroke-width="10"/>
+  </g>
+  <g transform="translate(60 115) scale(.34)" fill="#121417">
+    <path d="M74 72L29.9 174.2M74 72L118.1 174.2M40.4 150H177M271 150H350" fill="none" stroke="#121417" stroke-width="22"/>
+    <circle cx="74" cy="72" r="24"/>
+    <path fill-rule="evenodd" d="M24 168A20 20 0 1 1 24 208A20 20 0 1 1 24 168ZM24 178A10 10 0 1 0 24 198A10 10 0 1 0 24 178Z"/>
+    <path fill-rule="evenodd" d="M124 168A20 20 0 1 1 124 208A20 20 0 1 1 124 168ZM124 178A10 10 0 1 0 124 198A10 10 0 1 0 124 178Z"/>
+    <path fill-rule="evenodd" d="M224 92A58 58 0 1 1 224 208A58 58 0 1 1 224 92ZM224 114A36 36 0 1 0 224 186A36 36 0 1 0 224 114Z" fill="#F2A93B"/>
+    <circle cx="224" cy="150" r="14" fill="#121417"/>
+    <rect x="300" y="48" width="100" height="22"/>
+    <rect x="339" y="48" width="22" height="160"/>
+  </g>
+  <g transform="translate(138 70)" fill="none" stroke="#121417" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M0 18C12 0 38 0 50 18C38 36 12 36 0 18Z"/>
+    <circle cx="25" cy="18" r="7" fill="#F2A93B"/>
+    <circle cx="25" cy="18" r="3" fill="#121417" stroke="none"/>
+  </g>
+</svg>
