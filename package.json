@@ -24,13 +24,13 @@
     "test:integration": "bun tests/integration/run.mjs",
     "test:e2e": "bun run build && bun run build:ui && bun tests/e2e/run.mjs",
     "smoke": "bun scripts/smoke.ts",
-    "demo": "bun examples/mcp-demo/demo.mjs",
+    "demo": "bun examples/mcp-demo/demo.ts",
     "demo:ui:build": "bun run build && bun run build:ui",
-    "demo:ui": "bun examples/mcp-demo/start-ui.mjs",
+    "demo:ui": "bun examples/mcp-demo/start-ui.ts",
     "build:ui": "bun run --bun --cwd apps/vision-ui build",
-    "format": "bun fmt apps/vision-ui/src packages/server packages/shared scripts tests/unit",
-    "format:check": "bun fmt --check apps/vision-ui/src packages/server packages/shared scripts tests/unit",
-    "lint": "bun lint apps/vision-ui/src packages/server packages/shared tests/unit"
+    "format": "bun fmt apps/vision-ui/src packages/server packages/shared scripts examples/mcp-demo tests/unit",
+    "format:check": "bun fmt --check apps/vision-ui/src packages/server packages/shared scripts examples/mcp-demo tests/unit",
+    "lint": "bun lint apps/vision-ui/src packages/server packages/shared scripts examples/mcp-demo tests/unit"
   },
   "engines": {
     "bun": ">=1.5.0"
