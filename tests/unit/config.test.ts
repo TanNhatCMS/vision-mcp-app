@@ -1,6 +1,5 @@
-// Unit: config — env parsing (không cần VLM, không cần mạng).
 import { test, expect } from 'bun:test'
-import { loadConfig, ConfigError } from '../../packages/server/config.ts'
+import { loadConfig, ConfigError } from '../../packages/server/config'
 
 const base = { VLM_BASE_URL: 'http://host.example:8080/v1' }
 

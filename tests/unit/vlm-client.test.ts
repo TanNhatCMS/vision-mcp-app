@@ -1,4 +1,3 @@
-// Unit: vlm-client — build request / parse response / queue (mock fetch, không cần VLM).
 import { test, expect } from 'bun:test'
 import {
   VlmClient,
@@ -8,7 +7,7 @@ import {
   buildAnthropicMessagesRequest,
   parseAnthropicMessagesResponse,
   parseChatCompletionsResponse,
-} from '../../packages/server/vlm-client.ts'
+} from '../../packages/server/vlm-client'
 
 function chatJson(
   content: string,

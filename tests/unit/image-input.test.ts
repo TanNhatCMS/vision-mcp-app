@@ -1,4 +1,3 @@
-// Unit: image-input — format, base64/path/url, SSRF, size, hash, crop (không cần VLM).
 import { test, expect } from 'bun:test'
 import sharp from 'sharp'
 import {
@@ -7,8 +6,8 @@ import {
   isPrivateOrReservedIp,
   resolveImageInput,
   type ImageInputDeps,
-} from '../../packages/server/image-input.ts'
-import { redPng } from './helpers.ts'
+} from '../../packages/server/image-input'
+import { redPng } from './helpers'
 
 const deps: ImageInputDeps = {
   maxBytes: 10_485_760,

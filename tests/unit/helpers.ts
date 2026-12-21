@@ -1,13 +1,11 @@
-// helpers.ts — dựng VisionService test với SQLite :memory: + AssetStore
-// trong thư mục tạm (không đụng DATA_DIR thật).
 import { mkdtemp } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
-import { VisionDb, CacheStore } from '../../packages/server/db.ts'
-import { AssetStore } from '../../packages/server/assets.ts'
-import { VlmClient, VlmQueue } from '../../packages/server/vlm-client.ts'
-import { VisionService, type VisionServiceDeps } from '../../packages/server/vision.ts'
-import type { ImageInputDeps } from '../../packages/server/image-input.ts'
+import { VisionDb, CacheStore } from '../../packages/server/db'
+import { AssetStore } from '../../packages/server/assets'
+import { VlmClient, VlmQueue } from '../../packages/server/vlm-client'
+import { VisionService, type VisionServiceDeps } from '../../packages/server/vision'
+import type { ImageInputDeps } from '../../packages/server/image-input'
 import sharp from 'sharp'
 
 export async function redPng(width: number, height: number): Promise<Buffer> {

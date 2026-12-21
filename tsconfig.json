@@ -21,7 +21,8 @@
   },
   "include": [
     "packages/server/**/*",
-    "packages/shared/**/*"
+    "packages/shared/**/*",
+    "scripts/**/*.ts"
   ],
   "exclude": [
     "node_modules",

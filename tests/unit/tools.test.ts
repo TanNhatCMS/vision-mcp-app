@@ -1,11 +1,9 @@
-// Unit: tool handler vision_* — exactly-one, compare fallback/multi-image,
-// asset_id, crop flow (mock VLM).
 import { test, expect } from 'bun:test'
 import sharp from 'sharp'
-import { handleVisionInspect } from '../../packages/server/tools/vision-inspect.ts'
-import { handleVisionCompare } from '../../packages/server/tools/vision-compare.ts'
-import { handleCreateCrop } from '../../packages/server/tools/create-crop.ts'
-import { makeService } from './helpers.ts'
+import { handleVisionInspect } from '../../packages/server/tools/vision-inspect'
+import { handleVisionCompare } from '../../packages/server/tools/vision-compare'
+import { handleCreateCrop } from '../../packages/server/tools/create-crop'
+import { makeService } from './helpers'
 
 async function redPngB64(w: number, h: number): Promise<string> {
   const buf = await sharp({
@@ -84,7 +82,6 @@ test('handleVisionInspect: thành công → summary + asset_id + meta đầy đ�
   expect(out.meta.cached).toBe(false)
   expect(out.meta.usage?.total_tokens).toBe(15)
   expect(out.meta.image.format).toBe('png')
-  // Gọi lại bằng asset_id → cache hit (không gọi VLM nữa), cùng asset_id.
   const out2 = await handleVisionInspect(svc, { asset_id: out.asset_id, max_tokens: 512 })
   expect(out2.meta.cached).toBe(true)
   expect(out2.asset_id).toBe(out.asset_id)
@@ -174,7 +171,7 @@ test('handleVisionCompare: prompt gửi VLM KHÔNG yêu cầu field objects (fix
 })
 
 test('CROP_INSPECT_PROMPT dặn summary ngắn 2–3 câu (fix cắt JSON)', async () => {
-  const { CROP_INSPECT_PROMPT } = await import('../../packages/server/tools/vision-inspect.ts')
+  const { CROP_INSPECT_PROMPT } = await import('../../packages/server/tools/vision-inspect')
   expect(CROP_INSPECT_PROMPT).toContain('2–3 sentences')
 })
 
@@ -191,9 +188,6 @@ test('create_crop + vision_inspect asset crop: crop hợp lệ → ảnh crop 50
   expect(crop.asset_id).not.toBe(first.asset_id)
   expect(crop.width).toBe(50)
   expect(crop.height).toBe(50)
-  // Phân tích asset crop bằng vision_inspect → ảnh là vùng crop 50x50
-  // (box nằm trong response của create_crop, không cần meta.crop nữa —
-  // crop_and_inspect cũ gộp 2 bước nên mới có meta.crop).
   const out = await handleVisionInspect(svc, { asset_id: crop.asset_id, max_tokens: 512 })
   expect(out.meta.image.width).toBe(50)
   expect(out.meta.image.height).toBe(50)

@@ -1,10 +1,8 @@
-// Unit: vision (parse JSON, box, confidence) + VisionService.ask (mock VLM).
-// Cache LRU cũ (src/cache.ts) đã bỏ — CacheStore (SQLite) test riêng ở db.test.ts.
 import { test, expect } from 'bun:test'
-import { VlmClient } from '../../packages/server/vlm-client.ts'
-import { buildCacheKey, extractJsonObject, parseVisionJson } from '../../packages/server/vision.ts'
-import type { ResolvedImage } from '../../packages/server/image-input.ts'
-import { makeService } from './helpers.ts'
+import { VlmClient } from '../../packages/server/vlm-client'
+import { buildCacheKey, extractJsonObject, parseVisionJson } from '../../packages/server/vision'
+import type { ResolvedImage } from '../../packages/server/image-input'
+import { makeService } from './helpers'
 
 const GOOD_JSON = JSON.stringify({
   summary: 'A red square.',
@@ -206,11 +204,10 @@ test('VisionService.ask: cache bền qua service mới (cùng DB) — khác hẳ
     })) as unknown as typeof fetch
   const { service: svc, db, assets } = await makeService(fetchImpl, { cacheMaxEntries: 10 })
   await svc.ask([fakeImage('abc')], 'p', 512)
-  // Service thứ 2 dùng chung db + assets → cache hit dù service mới.
-  const { CacheStore } = await import('../../packages/server/db.ts')
-  const svc2 = new (await import('../../packages/server/vision.ts')).VisionService({
+  const { CacheStore } = await import('../../packages/server/db')
+  const svc2 = new (await import('../../packages/server/vision')).VisionService({
     vlm: new VlmClient({ baseUrl: 'http://h:8080/v1', model: 'local-vlm', timeoutMs: 5000 }, fetchImpl),
-    queue: new (await import('../../packages/server/vlm-client.ts')).VlmQueue(5),
+    queue: new (await import('../../packages/server/vlm-client')).VlmQueue(5),
     imageDeps: { maxBytes: 1000, maxLongEdge: 1280, fetchTimeoutMs: 1000, allowPrivateUrls: false },
     cache: new CacheStore(db, 10),
     assets,

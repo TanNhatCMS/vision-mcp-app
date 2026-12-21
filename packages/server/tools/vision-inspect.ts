@@ -25,7 +25,6 @@ export const INSPECT_PROMPT =
   'put anything you are unsure about in uncertainties. ' +
   JSON_INSTRUCTION
 
-// Prompt riêng cho crop để giới hạn độ dài summary.
 export const CROP_INSPECT_PROMPT =
   'This image is a crop of a larger image. Describe only what is visible in this crop in detail: ' +
   'what it shows, the main objects and people, any visible text (transcribe it exactly), colors, and composition. ' +

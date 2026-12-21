@@ -75,7 +75,6 @@ export const relativeBoxSchema = z.object({
   height: z.number().min(0).max(1),
 })
 
-// Resolve đúng một nguồn ảnh; prefix dùng cho các tool có nhiều ảnh.
 export async function resolvePrefixedImage(
   args: Record<string, unknown>,
   prefix: '' | 'image1' | 'image2',
@@ -100,7 +99,6 @@ export interface ToolImage {
   asset: AssetRow
 }
 
-// Ưu tiên asset_id, nếu không có thì ingest một nguồn image_*.
 export async function resolveToolImage(
   service: VisionService,
   args: Record<string, unknown>,
@@ -136,7 +134,6 @@ export async function resolveToolImage(
   return { image, asset }
 }
 
-// Trả khóa phân loại crop dùng cho tra cứu và invalidate cache.
 export function cropKeyForAsset(asset: AssetRow): string {
   return asset.parent_asset_id ? `crop-of:${asset.parent_asset_id}` : ''
 }

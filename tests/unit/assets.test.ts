@@ -1,16 +1,13 @@
-// Unit: assets — ingest 3 nguồn, dedup, thumbnail, delete đủ file +
-// thumbnail + annotations + cache (không cascade crop con), upload_image
-// sai MIME → lỗi.
 import { test, expect } from 'bun:test'
 import { promises as fs } from 'node:fs'
 import path from 'node:path'
 import sharp from 'sharp'
-import { VisionDb, CacheStore } from '../../packages/server/db.ts'
-import { AssetStore, assetIdFromSha256 } from '../../packages/server/assets.ts'
-import { handleUploadImage } from '../../packages/server/tools/upload-image.ts'
-import { handleDeleteAsset } from '../../packages/server/tools/delete-asset.ts'
-import { handleSaveAnnotation } from '../../packages/server/tools/save-annotation.ts'
-import { makeService, redPng } from './helpers.ts'
+import { VisionDb, CacheStore } from '../../packages/server/db'
+import { AssetStore, assetIdFromSha256 } from '../../packages/server/assets'
+import { handleUploadImage } from '../../packages/server/tools/upload-image'
+import { handleDeleteAsset } from '../../packages/server/tools/delete-asset'
+import { handleSaveAnnotation } from '../../packages/server/tools/save-annotation'
+import { makeService, redPng } from './helpers'
 
 test('assetIdFromSha256: img_ + 12 ký tự base32, ổn định', () => {
   const id = assetIdFromSha256('a'.repeat(64))
@@ -31,7 +28,6 @@ test('AssetStore.ingest: trùng ảnh → cùng asset_id, không tạo file mớ
   const files = await fs.readdir(path.join(dir, 'assets'))
   expect(files.filter((f) => f.endsWith('.png'))).toHaveLength(1)
   expect(files.filter((f) => f.endsWith('.thumb.jpg'))).toHaveLength(1)
-  // Thumbnail đọc được, cạnh dài 320 (ảnh 16px không phóng to).
   const thumb = await assets.readThumbnail(a1)
   const meta = await sharp(thumb).metadata()
   expect(meta.format).toBe('jpeg')
@@ -70,13 +66,11 @@ test('handleDeleteAsset: xóa đủ file + thumbnail + annotations + cache, KHÔ
   const { service: svc, assets, db, dir } = await makeService()
   const buf = await redPng(100, 100)
   const parent = await assets.ingest(buf, 'upload')
-  // Crop con (asset độc lập, parent_asset_id = parent).
-  const { handleCreateCrop } = await import('../../packages/server/tools/create-crop.ts')
+  const { handleCreateCrop } = await import('../../packages/server/tools/create-crop')
   const crop = await handleCreateCrop(svc, {
     asset_id: parent.asset_id,
     box: { x_min: 0, y_min: 0, x_max: 500, y_max: 500 },
   })
-  // Annotation + cache hàng của parent.
   await handleSaveAnnotation(svc, { asset_id: parent.asset_id, kind: 'note', text: 'ghi chú' })
   const cache = new CacheStore(db, 10)
   cache.set('k-parent', 'x', {
@@ -89,15 +83,12 @@ test('handleDeleteAsset: xóa đủ file + thumbnail + annotations + cache, KHÔ
   expect(cache.get('k-parent')).toBe('x')
   const out = await handleDeleteAsset(svc, { asset_id: parent.asset_id })
   expect(out.deleted).toBe(true)
-  // File + thumb parent đã xóa; crop con còn nguyên.
   await expect(fs.stat(parent.path)).rejects.toThrow()
   await expect(fs.stat(parent.thumb_path)).rejects.toThrow()
   expect(assets.get(crop.asset_id)).toBeDefined()
   const cropRow = assets.get(crop.asset_id)
   await expect(fs.stat(cropRow?.path ?? '')).resolves.toBeDefined()
-  // Annotation + cache của parent đã xóa.
   expect(db.listAnnotations(parent.asset_id)).toHaveLength(0)
   expect(cache.get('k-parent')).toBeUndefined()
-  // Xóa asset không tồn tại → lỗi.
   await expect(handleDeleteAsset(svc, { asset_id: parent.asset_id })).rejects.toThrow('không tồn tại')
 })

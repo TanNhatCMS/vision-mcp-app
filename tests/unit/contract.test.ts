@@ -1,9 +1,6 @@
-// Unit: contract — VisionResult (bbox 0–1000) → AnalysisResult (bbox 0–1),
-// ocr.blocks tách dòng (bbox null), và KHÔNG base64 nào lọt vào kết quả
-// trả cho model (ke-hoach-app.md §7.1).
 import { test, expect } from 'bun:test'
-import { toAnalysisResult, renderAnalysisText, visionOutputSchema } from '../../packages/server/contract.ts'
-import type { VisionResult } from '../../packages/server/vision.ts'
+import { toAnalysisResult, renderAnalysisText, visionOutputSchema } from '../../packages/server/contract'
+import type { VisionResult } from '../../packages/server/vision'
 
 function vision(over: Partial<Omit<VisionResult, 'meta'>> = {}): Omit<VisionResult, 'meta'> {
   return {
@@ -30,7 +27,6 @@ test('toAnalysisResult: bbox 0–1000 → 0–1 làm tròn 2 chữ số; box nul
   expect(out.objects[1].bbox).toBeNull()
   expect(out.objects[0].confidence).toBe(0.95)
   expect(out.objects[1].confidence).toBeNull()
-  // Schema contract validate được.
   expect(() =>
     visionOutputSchema.parse({
       ...out,
@@ -79,6 +75,5 @@ test('không base64 trong kết quả trả cho model: quét JSON serialize', ()
   const json = JSON.stringify(out)
   expect(json).not.toContain('data:image')
   expect(json).not.toMatch(/data:image\/(png|jpeg|webp);base64/)
-  // dataUrl của ảnh không bao giờ nằm trong AnalysisResult.
   expect(json).not.toContain('base64,')
 })

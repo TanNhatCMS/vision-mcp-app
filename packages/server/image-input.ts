@@ -373,7 +373,6 @@ export async function resolveImageInput(
     const buf = Buffer.from(await Bun.file(resolved).arrayBuffer())
     return toResolvedImage(buf, 'path', maxLongEdge)
   }
-  // image_url
   let parsedUrl: URL
   try {
     parsedUrl = new URL(input.image_url as string)
