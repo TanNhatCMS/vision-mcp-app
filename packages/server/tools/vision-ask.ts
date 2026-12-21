@@ -47,9 +47,9 @@ export function registerVisionAskTool(server: McpServer, service: VisionService)
     server,
     'vision_ask',
     {
-      title: 'Answer a question about an image (Qwen2.5-VL)',
+      title: 'Answer a question about an image',
       description:
-        'Answer a question about an image using a local Qwen2.5-VL vision model. ' +
+        'Answer a question about an image using the configured vision model. ' +
         'Give asset_id (an already uploaded asset — preferred) or exactly one of image_base64, image_path (preferred when the file is on the machine running this MCP server), or image_url, plus a question. ' +
         'The answer is in summary; supporting visual evidence in observations. ' +
         'The model answers only from what is visible — if the question cannot be answered from the image, that is reported in uncertainties instead of guessing.',

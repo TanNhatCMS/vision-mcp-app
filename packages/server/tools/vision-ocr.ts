@@ -57,9 +57,9 @@ export function registerVisionOcrTool(server: McpServer, service: VisionService)
     server,
     'vision_ocr',
     {
-      title: 'Extract text from image (OCR, Qwen2.5-VL)',
+      title: 'Extract text from image (OCR)',
       description:
-        'Transcribe all visible text in an image (OCR) using a local Qwen2.5-VL vision model. ' +
+        'Transcribe visible text in an image using the configured vision model. ' +
         'Give asset_id (an already uploaded asset — preferred) or exactly one of image_base64, image_path (preferred when the file is on the machine running this MCP server), or image_url. ' +
         'The full transcription is in ocr.text; summary is a one-line note. ' +
         'Text is transcribed exactly as seen — not corrected, summarized, or translated. ' +

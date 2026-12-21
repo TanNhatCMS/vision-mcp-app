@@ -66,10 +66,10 @@ export function registerVisionInspectTool(server: McpServer, service: VisionServ
     {
       title: 'AOT Vision — Image Workbench',
       description:
-        'Describe an image in detail using a local Qwen2.5-VL vision model (llama.cpp server). ' +
+        'Describe an image in detail using the configured vision model. ' +
         'Give asset_id (an already uploaded asset — preferred) or exactly one of image_base64, image_path (a file on the machine running this MCP server), ' +
         'or image_url. Images given by image_* are auto-ingested as assets and the result includes their asset_id. ' +
-        'Returns a structured result (summary, objects with optional bounding boxes, ocr_text, observations, uncertainties, confidence). ' +
+        'Returns a structured result with summary, objects and optional bounding boxes, OCR text, observations, uncertainties, confidence, and asset_id. ' +
         "confidence is the model's own self-assessed confidence (0-1), not a measured value. " +
         'This is a general vision model, not a dedicated OCR engine, and it does not identify specific people by face. ' +
         'It describes only what it can see and never guesses unseen details.',

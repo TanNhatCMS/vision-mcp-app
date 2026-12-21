@@ -11,7 +11,7 @@ import {
   resolveToolImage,
 } from './shared'
 import { toAnalysisResult, renderAnalysisText, visionOutputSchema, type VisionToolOutput } from '../contract'
-import { COORD_SYSTEM, JSON_INSTRUCTION, type VisionService } from '../vision'
+import { JSON_INSTRUCTION, type VisionService } from '../vision'
 import { VISION_APP_RESOURCE_URI } from '../app'
 
 export const DETECT_OBJECTS_PROMPT =
@@ -57,11 +57,11 @@ export function registerVisionDetectTool(server: McpServer, service: VisionServi
     server,
     'vision_detect',
     {
-      title: 'Detect objects in image (Qwen2.5-VL)',
+      title: 'Detect objects in image',
       description:
-        'List the objects visible in an image, each with a bounding box, using a local Qwen2.5-VL vision model. ' +
+        'List visible objects in an image using the configured vision model. ' +
         'Give asset_id (an already uploaded asset — preferred) or exactly one of image_base64, image_path (preferred when the file is on the machine running this MCP server), or image_url. ' +
-        `Objects are in objects[] (label + bbox, relative 0–1). ${COORD_SYSTEM} ` +
+        'Objects are returned in objects[] with a label and bbox as relative 0–1 coordinates [x_min, y_min, x_max, y_max]. ' +
         "Boxes are the model's best estimate, not measured ground truth — verify before using them for anything precise; " +
         'if the model cannot locate an object it returns bbox null instead of guessing. ' +
         'This is a general vision model, not a dedicated detector: small, occluded, or ambiguous objects may be missed or mislabeled.',

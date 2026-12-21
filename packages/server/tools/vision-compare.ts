@@ -111,9 +111,9 @@ export function registerVisionCompareTool(server: McpServer, service: VisionServ
     server,
     'vision_compare',
     {
-      title: 'Compare two images (Qwen2.5-VL)',
+      title: 'Compare two images',
       description:
-        'Compare two images using a local Qwen2.5-VL vision model: what is the same, what is different (subjects, composition, colors, text, quality, context). ' +
+        'Compare two images using the configured vision model: identify similarities and differences in subjects, composition, colors, text, quality, and context. ' +
         'Give one source per image: image1_asset_id/image2_asset_id (already uploaded assets — preferred) or image1_base64/image1_path/image1_url and image2_base64/image2_path/image2_url (image_path preferred when files are on the machine running this MCP server). ' +
         'The verdict is in summary; each similarity/difference is one item in observations. ' +
         'The server first tries sending both images in one request; if the VLM server rejects multi-image requests it falls back to describing each image separately and comparing the descriptions — the method actually used is reported in meta.comparison_method. ' +
