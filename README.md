@@ -1,7 +1,7 @@
 # AOT Vision
 
 <p align="center">
-  <img src="apps/vision-ui/src/aot-vision-mark.svg" width="160" alt="AOT Vision logo" />
+  <img src="docs/assets/aot-vision-readme.svg" width="160" alt="AOT Vision logo" />
 </p>
 
 An MCP server and MCP App for image inspection, OCR, object detection, image comparison, and visual questions. It can use a local OpenAI-compatible vision model such as Qwen2.5-VL through llama.cpp, or a hosted vision API such as OpenAI.
