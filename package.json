@@ -7,24 +7,33 @@
     "url": "https://github.com/aot-labs/aot-vision.git"
   },
   "homepage": "https://github.com/aot-labs/aot-vision",
-  "bugs": { "url": "https://github.com/aot-labs/aot-vision/issues" },
+  "bugs": {
+    "url": "https://github.com/aot-labs/aot-vision/issues"
+  },
   "type": "module",
-  "main": "dist/packages/server/index.js",
-  "workspaces": ["apps/*", "packages/*"],
+  "main": "dist/index.js",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "scripts": {
-    "build": "tsc",
-    "start": "node dist/packages/server/index.js",
+    "build": "bun run typecheck && bun build packages/server/index.ts --target=bun --packages=external --outdir=dist",
+    "typecheck": "bun --bun tsc --noEmit",
+    "start": "bun dist/index.js",
     "test": "bun test tests/unit",
-    "test:integration": "node tests/integration/run.mjs",
-    "test:e2e": "bun run build && bun run build:ui && node tests/e2e/run.mjs",
-    "smoke": "node scripts/smoke.mjs",
-    "demo": "node examples/mcp-demo/demo.mjs",
+    "test:integration": "bun tests/integration/run.mjs",
+    "test:e2e": "bun run build && bun run build:ui && bun tests/e2e/run.mjs",
+    "smoke": "bun scripts/smoke.mjs",
+    "demo": "bun examples/mcp-demo/demo.mjs",
     "demo:ui:build": "bun run build && bun run build:ui",
-    "demo:ui": "node examples/mcp-demo/start-ui.mjs",
-    "build:ui": "bun run --cwd apps/vision-ui build"
+    "demo:ui": "bun examples/mcp-demo/start-ui.mjs",
+    "build:ui": "bun run --bun --cwd apps/vision-ui build",
+    "format": "bun fmt apps/vision-ui/src packages/server packages/shared tests/unit",
+    "format:check": "bun fmt --check apps/vision-ui/src packages/server packages/shared tests/unit",
+    "lint": "bun lint apps/vision-ui/src packages/server packages/shared tests/unit"
   },
   "engines": {
-    "node": ">=22"
+    "bun": ">=1.5.0"
   },
   "dependencies": {
     "@modelcontextprotocol/core": "2.6.0",
@@ -35,6 +44,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@types/bun": "^1.5.0",
     "@types/node": "^26.0.0",
     "typescript": "^7.0.0"
   }

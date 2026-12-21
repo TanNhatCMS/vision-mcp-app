@@ -26,8 +26,7 @@ The project exposes the same tools through MCP `stdio` and Streamable HTTP. MCP 
 
 ## Requirements
 
-- Node.js 22+ (Node 26 is used in the Docker image).
-- Bun 1.5+ for the recommended build and test commands.
+- Bun 1.5+ for runtime, build, and test commands.
 - A vision model endpoint. The server does not bundle model weights.
 
 ## Quick start with an API

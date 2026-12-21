@@ -1,10 +1,10 @@
 // tests/integration/run.mjs — integration test vs VLM thật (stand-in trên flex).
-// Chạy TRÊN flex (nơi llama-server chạy): node tests/integration/run.mjs
+// Chạy TRÊN flex (nơi llama-server chạy): bun tests/integration/run.mjs
 // Env: VLM_BASE_URL (mặc định http://127.0.0.1:8080/v1).
 // Server refactor §1.4: tool vision_* + asset store + SQLite (không còn tool
 // *_image cũ). DATA_DIR riêng cho mỗi lần chạy (xóa trước khi chạy để cache
 // không dính từ lần trước).
-// Không dùng framework test — chạy trực tiếp bằng node, in PASS/FAIL từng case.
+// Không dùng framework test — chạy trực tiếp bằng Bun, in PASS/FAIL từng case.
 // Mỗi tools/call có timeout 400s (VLM CPU chậm với ảnh lớn).
 import { spawn } from "node:child_process";
 import fs from "node:fs";
@@ -32,8 +32,8 @@ class McpStdio {
     this.buf = "";
   }
   start() {
-    this.child = spawn("node", [path.join(ROOT, "dist", "src", "index.js")], {
-      env: { ...process.env, ...this.env },
+    this.child = spawn(process.execPath, [path.join(ROOT, "packages", "server", "index.ts")], {
+      env: { ...process.env, ...this.env, MCP_TRANSPORT: "stdio" },
       stdio: ["pipe", "pipe", "pipe"],
     });
     this.child.stdout.on("data", (d) => {
@@ -514,8 +514,8 @@ async function main() {
     if (portBusy) {
       record("HTTP transport: /health + tools/call vision_inspect (cache bền qua process)", false, Date.now() - t, `port ${port} đã có server khác chiếm trước khi spawn — kill server cũ rồi chạy lại`);
     } else {
-    const httpProc = spawn("node", [path.join(ROOT, "dist", "src", "index.js")], {
-      env: { ...process.env, VLM_BASE_URL, MCP_TRANSPORT: "streamable-http", MCP_HTTP_PORT: String(port), DATA_DIR },
+    const httpProc = spawn(process.execPath, [path.join(ROOT, "packages", "server", "index.ts")], {
+      env: { ...process.env, VLM_BASE_URL, MCP_TRANSPORT: "streamable-http", MCP_HTTP_HOST: "127.0.0.1", MCP_HTTP_TOKEN: "", MCP_HTTP_PORT: String(port), DATA_DIR },
       stdio: ["ignore", "pipe", "pipe"],
     });
     const waitHealth = async () => {

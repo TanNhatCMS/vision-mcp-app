@@ -1,8 +1,6 @@
-// Liệt kê đối tượng và bounding box; box sai sẽ bị loại, không tự bịa.
-
-import { z } from "zod";
-import { registerAppTool } from "@modelcontextprotocol/ext-apps/server";
-import type { McpServer } from "@modelcontextprotocol/server";
+import { z } from 'zod'
+import { registerAppTool } from '@modelcontextprotocol/ext-apps/server'
+import type { McpServer } from '@modelcontextprotocol/server'
 import {
   VISION_ANNOTATIONS,
   assetIdShape,
@@ -11,66 +9,62 @@ import {
   errorText,
   imageSourceShape,
   resolveToolImage,
-} from "./shared.js";
-import { toAnalysisResult, renderAnalysisText, visionOutputSchema, type VisionToolOutput } from "../contract.js";
-import { COORD_SYSTEM, JSON_INSTRUCTION, type VisionService } from "../vision.js";
-import { VISION_APP_RESOURCE_URI } from "../app.js";
+} from './shared'
+import { toAnalysisResult, renderAnalysisText, visionOutputSchema, type VisionToolOutput } from '../contract'
+import { COORD_SYSTEM, JSON_INSTRUCTION, type VisionService } from '../vision'
+import { VISION_APP_RESOURCE_URI } from '../app'
 
 export const DETECT_OBJECTS_PROMPT =
-  "List every distinct object you can see in this image. " +
-  "For each object give a short label and its bounding box as " +
+  'List every distinct object you can see in this image. ' +
+  'For each object give a short label and its bounding box as ' +
   '{"x_min": int, "y_min": int, "x_max": int, "y_max": int} in 0-1000 coordinates ' +
-  "(origin top-left, x increases to the right, y increases downward). " +
-  "List at most 10 objects (the most prominent ones) — a longer list would be cut off before it is finished. " +
-  "Only include objects you can locate with reasonable confidence; " +
-  "if you cannot locate an object precisely, include it with box null instead of guessing coordinates. " +
-  "Do not invent objects that are not visible. " +
-  "Put the list in objects; summary should be one line with the total count; " +
-  "put anything uncertain in uncertainties. " +
-  JSON_INSTRUCTION;
+  '(origin top-left, x increases to the right, y increases downward). ' +
+  'List at most 10 objects (the most prominent ones) — a longer list would be cut off before it is finished. ' +
+  'Only include objects you can locate with reasonable confidence; ' +
+  'if you cannot locate an object precisely, include it with box null instead of guessing coordinates. ' +
+  'Do not invent objects that are not visible. ' +
+  'Put the list in objects; summary should be one line with the total count; ' +
+  'put anything uncertain in uncertainties. ' +
+  JSON_INSTRUCTION
 
 export interface VisionDetectArgs {
-  asset_id?: string;
-  image_base64?: string;
-  image_path?: string;
-  image_url?: string;
-  prompt?: string;
-  max_tokens: number;
+  asset_id?: string
+  image_base64?: string
+  image_path?: string
+  image_url?: string
+  prompt?: string
+  max_tokens: number
 }
 
 export async function handleVisionDetect(
   service: VisionService,
   args: VisionDetectArgs,
 ): Promise<VisionToolOutput> {
-  const { image, asset } = await resolveToolImage(
-    service,
-    args as unknown as Record<string, unknown>,
-    "",
-  );
+  const { image, asset } = await resolveToolImage(service, args as unknown as Record<string, unknown>, '')
   const prompt = args.prompt
     ? `${DETECT_OBJECTS_PROMPT}\n\nAdditional instruction: ${args.prompt}`
-    : DETECT_OBJECTS_PROMPT;
+    : DETECT_OBJECTS_PROMPT
   const ask = await service.ask([image], prompt, args.max_tokens, {
-    task: "detect",
+    task: 'detect',
     cropKey: cropKeyForAsset(asset),
-  });
-  const analysis = toAnalysisResult(ask.result, asset.asset_id, "detect", service.vlm.model, ask.cached);
-  return { ...analysis, meta: buildMeta(service, ask, image) };
+  })
+  const analysis = toAnalysisResult(ask.result, asset.asset_id, 'detect', service.vlm.model, ask.cached)
+  return { ...analysis, meta: buildMeta(service, ask, image) }
 }
 
 export function registerVisionDetectTool(server: McpServer, service: VisionService): void {
   registerAppTool(
     server,
-    "vision_detect",
+    'vision_detect',
     {
-      title: "Detect objects in image (Qwen2.5-VL)",
+      title: 'Detect objects in image (Qwen2.5-VL)',
       description:
-        "List the objects visible in an image, each with a bounding box, using a local Qwen2.5-VL vision model. " +
-        "Give asset_id (an already uploaded asset — preferred) or exactly one of image_base64, image_path (preferred when the file is on the machine running this MCP server), or image_url. " +
+        'List the objects visible in an image, each with a bounding box, using a local Qwen2.5-VL vision model. ' +
+        'Give asset_id (an already uploaded asset — preferred) or exactly one of image_base64, image_path (preferred when the file is on the machine running this MCP server), or image_url. ' +
         `Objects are in objects[] (label + bbox, relative 0–1). ${COORD_SYSTEM} ` +
         "Boxes are the model's best estimate, not measured ground truth — verify before using them for anything precise; " +
-        "if the model cannot locate an object it returns bbox null instead of guessing. " +
-        "This is a general vision model, not a dedicated detector: small, occluded, or ambiguous objects may be missed or mislabeled.",
+        'if the model cannot locate an object it returns bbox null instead of guessing. ' +
+        'This is a general vision model, not a dedicated detector: small, occluded, or ambiguous objects may be missed or mislabeled.',
       inputSchema: z.object({
         ...assetIdShape,
         ...imageSourceShape,
@@ -79,7 +73,7 @@ export function registerVisionDetectTool(server: McpServer, service: VisionServi
           .min(1)
           .max(4000)
           .optional()
-          .describe("Hướng dẫn thêm (vd chỉ tìm một loại đối tượng)."),
+          .describe('Hướng dẫn thêm (vd chỉ tìm một loại đối tượng).'),
         max_tokens: z.number().int().min(64).max(1024).default(512),
       }),
       outputSchema: visionOutputSchema,
@@ -88,17 +82,17 @@ export function registerVisionDetectTool(server: McpServer, service: VisionServi
     },
     async (args) => {
       try {
-        const output = await handleVisionDetect(service, args as VisionDetectArgs);
+        const output = await handleVisionDetect(service, args as VisionDetectArgs)
         return {
-          content: [{ type: "text" as const, text: renderAnalysisText(output) }],
+          content: [{ type: 'text' as const, text: renderAnalysisText(output) }],
           structuredContent: output,
-        };
+        }
       } catch (err) {
         return {
           isError: true,
-          content: [{ type: "text" as const, text: errorText("vision_detect", err) }],
-        };
+          content: [{ type: 'text' as const, text: errorText('vision_detect', err) }],
+        }
       }
     },
-  );
+  )
 }

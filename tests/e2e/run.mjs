@@ -10,8 +10,8 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const FIXTURE = path.join(ROOT, "tests", "fixtures", "small.png");
-const SERVER = path.join(ROOT, "dist", "packages", "server", "index.js");
-const UI_DIR = path.join(ROOT, "packages", "vision-ui", "dist");
+const SERVER = path.join(ROOT, "dist", "index.js");
+const UI_DIR = path.join(ROOT, "apps", "vision-ui", "dist");
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);
@@ -92,8 +92,11 @@ try {
     stdio: ["ignore", "ignore", "pipe"],
     env: {
       ...process.env,
+      VLM_PROVIDER: "openai-compatible",
       VLM_BASE_URL: `http://127.0.0.1:${vlmPort}/v1`,
+      VLM_API_KEY: "",
       MCP_TRANSPORT: "streamable-http",
+      MCP_HTTP_TOKEN: "",
       MCP_HTTP_HOST: "127.0.0.1",
       MCP_HTTP_PORT: String(appPort),
       DATA_DIR: dataDir,
@@ -111,8 +114,10 @@ try {
   const health = await (await fetch(`${baseUrl}/health`)).json();
   assert(health.status === "ok", "health endpoint did not return ok");
 
-  const ui = await (await fetch(baseUrl)).text();
-  assert(ui.includes("AOT Vision"), "root did not serve the built UI");
+  const uiResponse = await fetch(baseUrl);
+  const ui = await uiResponse.text();
+  assert(uiResponse.headers.get("content-type")?.includes("text/html"), "root did not serve HTML");
+  assert(ui.includes("id=\"root\""), "root did not serve the app UI");
 
   const initialized = await rpc(baseUrl, "initialize", {
     protocolVersion: "2024-11-05",

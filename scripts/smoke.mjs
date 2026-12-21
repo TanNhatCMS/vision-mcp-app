@@ -3,30 +3,24 @@
 // thể là URL chết — vd http://127.0.0.1:9/v1 — vì config yêu cầu phải có).
 import { spawn } from "node:child_process";
 import path from "node:path";
+import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 // 5 vision_* + 6 tool quản lý asset.
 const EXPECTED = ["create_crop", "delete_asset", "get_thumbnail", "list_assets", "save_annotation", "upload_image", "vision_ask", "vision_compare", "vision_detect", "vision_inspect", "vision_ocr"];
 
-const child = spawn("node", [path.join(ROOT, "dist", "src", "index.js")], {
-  env: { ...process.env },
+const child = spawn(process.execPath, [path.join(ROOT, "packages", "server", "index.ts")], {
+  env: { ...process.env, MCP_TRANSPORT: "stdio" },
   stdio: ["pipe", "pipe", "pipe"],
 });
-let buf = "";
 const timer = setTimeout(() => {
   console.error("SMOKE FAIL: timeout chờ tools/list");
   child.kill("SIGTERM");
   process.exit(1);
 }, 15000);
 
-child.stdout.on("data", (d) => {
-  buf += d.toString();
-  const idx = buf.indexOf("\n");
-  if (idx === -1) return;
-  const line = buf.slice(0, idx).trim();
-  buf = buf.slice(idx + 1);
-  if (!line) return;
+createInterface({ input: child.stdout }).on("line", (line) => {
   let msg;
   try {
     msg = JSON.parse(line);

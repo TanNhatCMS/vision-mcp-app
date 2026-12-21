@@ -1,13 +1,13 @@
 // tester-run.mjs — integration test ĐỘC LẬP của Tester (chặng 3/4).
 // Client MCP JSON-RPC tối giản tự viết (không dùng lại run.mjs của Coder).
-// Chạy TRÊN FLEX: node tester-run.mjs
-//   - MCP server: /home/kietnt/aot-vision-mcp/dist/index.js (stdio)
+// Chạy TRÊN FLEX: bun tester-run.mjs
+//   - MCP server: /home/kietnt/aot-vision-mcp/packages/server/index.ts (stdio)
 //   - VLM stand-in: http://127.0.0.1:8080/v1 (container vlm-test)
 // Kết quả: tester-results.json + tester-run.log cùng thư mục.
 import { spawn } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 
-const DIST = '/home/kietnt/aot-vision-mcp/dist/index.js';
+const SERVER = '/home/kietnt/aot-vision-mcp/packages/server/index.ts';
 const FX = '/home/kietnt/aot-vision-mcp/tests/fixtures';
 const OUT_JSON = '/home/kietnt/aot-vision-mcp/tests/integration/tester-results.json';
 const OUT_LOG = '/home/kietnt/aot-vision-mcp/tests/integration/tester-run.log';
@@ -28,7 +28,7 @@ class McpClient {
     this.spawn();
   }
   spawn() {
-    this.child = spawn('node', [DIST], {
+    this.child = spawn(process.execPath, [SERVER], {
       env: { ...process.env, VLM_BASE_URL: this.env, MCP_TRANSPORT: 'stdio' },
       stdio: ['pipe', 'pipe', 'pipe'],
     });

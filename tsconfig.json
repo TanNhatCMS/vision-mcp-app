@@ -1,18 +1,30 @@
 {
   "compilerOptions": {
     "target": "ES2022",
-    "module": "nodenext",
-    "moduleResolution": "nodenext",
-    "lib": ["ES2022"],
-    "outDir": "./dist",
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "lib": [
+      "ES2022"
+    ],
+    "noEmit": true,
     "rootDir": ".",
     "strict": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
     "declaration": false,
-    "sourceMap": false
+    "sourceMap": false,
+    "types": [
+      "bun",
+      "node"
+    ]
   },
-  "include": ["packages/server/**/*", "packages/shared/**/*"],
-  "exclude": ["node_modules", "dist"]
+  "include": [
+    "packages/server/**/*",
+    "packages/shared/**/*"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist"
+  ]
 }

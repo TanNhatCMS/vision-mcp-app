@@ -1,5 +1,5 @@
 // make-collage.mjs — tạo fixture collage mèo+chó (Tester, chỉ dùng cho test).
-// Chạy trên VM: node scripts/make-collage.mjs (dùng sharp của project).
+// Chạy trên VM: bun scripts/make-collage.mjs (dùng sharp của project).
 import sharp from 'sharp';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';

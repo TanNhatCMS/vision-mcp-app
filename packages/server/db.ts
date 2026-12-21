@@ -1,36 +1,34 @@
-// SQLite metadata cho asset, annotation và analysis cache.
-
-import { DatabaseSync } from "node:sqlite";
+import { Database } from 'bun:sqlite'
 
 export interface AssetRow {
-  asset_id: string;
-  sha256: string;
-  mime_type: string;
-  width: number;
-  height: number;
-  bytes: number;
-  path: string;
-  thumb_path: string;
-  origin: string;
-  parent_asset_id: string | null;
-  created_at: string;
+  asset_id: string
+  sha256: string
+  mime_type: string
+  width: number
+  height: number
+  bytes: number
+  path: string
+  thumb_path: string
+  origin: string
+  parent_asset_id: string | null
+  created_at: string
 }
 
 export interface AnnotationRow {
-  id: number;
-  asset_id: string;
-  kind: string;
-  box_json: string | null;
-  text: string;
-  created_at: string;
+  id: number
+  asset_id: string
+  kind: string
+  box_json: string | null
+  text: string
+  created_at: string
 }
 
 export interface CacheParts {
-  imageSha256: string;
-  cropKey: string;
-  task: string;
-  promptHash: string;
-  modelVersion: string;
+  imageSha256: string
+  cropKey: string
+  task: string
+  promptHash: string
+  modelVersion: string
 }
 
 const MIGRATION_001 = `
@@ -70,25 +68,23 @@ CREATE TABLE IF NOT EXISTS analysis_cache (
 );
 CREATE INDEX IF NOT EXISTS idx_cache_sha256 ON analysis_cache (image_sha256);
 INSERT OR IGNORE INTO _migrations (version) VALUES ('001');
-`;
+`
 
 export class VisionDb {
-  private readonly db: DatabaseSync;
+  private readonly db: Database
 
-  constructor(db: DatabaseSync) {
-    this.db = db;
-    this.db.exec(MIGRATION_001);
+  constructor(db: Database) {
+    this.db = db
+    this.db.exec(MIGRATION_001)
   }
 
   static open(path: string): VisionDb {
-    return new VisionDb(new DatabaseSync(path));
+    return new VisionDb(new Database(path))
   }
 
   close(): void {
-    this.db.close();
+    this.db.close()
   }
-
-  // ---- assets ----
 
   insertAsset(row: AssetRow): void {
     this.db
@@ -109,33 +105,31 @@ export class VisionDb {
         row.origin,
         row.parent_asset_id,
         row.created_at,
-      );
+      )
   }
 
   getAsset(assetId: string): AssetRow | undefined {
-    return this.db.prepare(`SELECT * FROM assets WHERE asset_id = ?`).get(assetId) as
-      | AssetRow
-      | undefined;
+    return (
+      (this.db.prepare(`SELECT * FROM assets WHERE asset_id = ?`).get(assetId) as AssetRow | null) ??
+      undefined
+    )
   }
 
   getAssetBySha256(sha256: string): AssetRow | undefined {
     return this.db.prepare(`SELECT * FROM assets WHERE sha256 = ? LIMIT 1`).get(sha256) as
-      | AssetRow
-      | undefined;
+      AssetRow | undefined
   }
 
   listAssets(limit: number): AssetRow[] {
     return this.db
       .prepare(`SELECT * FROM assets ORDER BY created_at DESC, rowid DESC LIMIT ?`)
-      .all(limit) as unknown as AssetRow[];
+      .all(limit) as unknown as AssetRow[]
   }
 
   deleteAsset(assetId: string): boolean {
-    const r = this.db.prepare(`DELETE FROM assets WHERE asset_id = ?`).run(assetId);
-    return r.changes > 0;
+    const r = this.db.prepare(`DELETE FROM assets WHERE asset_id = ?`).run(assetId)
+    return r.changes > 0
   }
-
-  // ---- annotations ----
 
   insertAnnotation(assetId: string, kind: string, boxJson: string | null, text: string): number {
     const r = this.db
@@ -143,31 +137,29 @@ export class VisionDb {
         `INSERT INTO annotations (asset_id, kind, box_json, text, created_at)
          VALUES (?, ?, ?, ?, ?)`,
       )
-      .run(assetId, kind, boxJson, text, new Date().toISOString());
-    return Number(r.lastInsertRowid);
+      .run(assetId, kind, boxJson, text, new Date().toISOString())
+    return Number(r.lastInsertRowid)
   }
 
   listAnnotations(assetId: string): AnnotationRow[] {
     return this.db
       .prepare(`SELECT * FROM annotations WHERE asset_id = ? ORDER BY id ASC`)
-      .all(assetId) as unknown as AnnotationRow[];
+      .all(assetId) as unknown as AnnotationRow[]
   }
 
   deleteAnnotationsForAsset(assetId: string): void {
-    this.db.prepare(`DELETE FROM annotations WHERE asset_id = ?`).run(assetId);
+    this.db.prepare(`DELETE FROM annotations WHERE asset_id = ?`).run(assetId)
   }
 
-  // ---- analysis_cache ----
-
   getCache(cacheKey: string): string | undefined {
-    const row = this.db.prepare(`SELECT result_json FROM analysis_cache WHERE cache_key = ?`).get(
-      cacheKey,
-    ) as { result_json: string } | undefined;
-    return row?.result_json;
+    const row = this.db
+      .prepare(`SELECT result_json FROM analysis_cache WHERE cache_key = ?`)
+      .get(cacheKey) as { result_json: string } | undefined
+    return row?.result_json
   }
 
   setCache(cacheKey: string, parts: CacheParts, resultJson: string, maxEntries: number): void {
-    if (maxEntries <= 0) return;
+    if (maxEntries <= 0) return
     this.db
       .prepare(
         `INSERT OR REPLACE INTO analysis_cache
@@ -183,27 +175,26 @@ export class VisionDb {
         parts.modelVersion,
         resultJson,
         new Date().toISOString(),
-      );
+      )
     // Đuổi hàng cũ nhất (FIFO theo rowid) khi vượt giới hạn.
     this.db
       .prepare(
         `DELETE FROM analysis_cache WHERE cache_key NOT IN
          (SELECT cache_key FROM analysis_cache ORDER BY rowid DESC LIMIT ?)`,
       )
-      .run(maxEntries);
+      .run(maxEntries)
   }
 
   deleteCacheBySha256(sha256: string): void {
-    this.db.prepare(`DELETE FROM analysis_cache WHERE image_sha256 LIKE ?`).run(`%${sha256}%`);
+    this.db.prepare(`DELETE FROM analysis_cache WHERE image_sha256 LIKE ?`).run(`%${sha256}%`)
   }
 
   cacheSize(): number {
-    const row = this.db.prepare(`SELECT COUNT(*) AS n FROM analysis_cache`).get() as { n: number };
-    return row.n;
+    const row = this.db.prepare(`SELECT COUNT(*) AS n FROM analysis_cache`).get() as { n: number }
+    return row.n
   }
 }
 
-// CacheStore lưu kết quả và các thành phần cache key trong SQLite.
 export class CacheStore {
   constructor(
     private readonly db: VisionDb,
@@ -211,30 +202,30 @@ export class CacheStore {
   ) {}
 
   get enabled(): boolean {
-    return this.maxEntries > 0;
+    return this.maxEntries > 0
   }
 
   get size(): number {
-    return this.db.cacheSize();
+    return this.db.cacheSize()
   }
 
   get<T>(key: string): T | undefined {
-    if (!this.enabled) return undefined;
-    const raw = this.db.getCache(key);
-    if (raw === undefined) return undefined;
+    if (!this.enabled) return undefined
+    const raw = this.db.getCache(key)
+    if (raw === undefined) return undefined
     try {
-      return JSON.parse(raw) as T;
+      return JSON.parse(raw) as T
     } catch {
-      return undefined;
+      return undefined
     }
   }
 
   set<T>(key: string, value: T, parts: CacheParts): void {
-    if (!this.enabled) return;
-    this.db.setCache(key, parts, JSON.stringify(value), this.maxEntries);
+    if (!this.enabled) return
+    this.db.setCache(key, parts, JSON.stringify(value), this.maxEntries)
   }
 
   deleteBySha256(sha256: string): void {
-    this.db.deleteCacheBySha256(sha256);
+    this.db.deleteCacheBySha256(sha256)
   }
 }

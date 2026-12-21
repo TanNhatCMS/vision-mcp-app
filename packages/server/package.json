@@ -3,7 +3,7 @@
   "version": "0.2.0",
   "private": true,
   "type": "module",
-  "main": "../../dist/packages/server/index.js",
+  "main": "./index.ts",
   "dependencies": {
     "@modelcontextprotocol/core": "2.6.0",
     "@modelcontextprotocol/ext-apps": "^2.2.0",

@@ -1,66 +1,64 @@
-// Schema và helper dùng chung cho các tool vision.
-
-import { z } from "zod";
-import { resolveImageInput, type ResolvedImage } from "../image-input.js";
-import type { AssetRow } from "../assets.js";
-import type { VisionService, AskResult } from "../vision.js";
-import type { VisionResult } from "../vision.js";
+import { z } from 'zod'
+import { resolveImageInput, type ResolvedImage } from '../image-input'
+import type { AssetRow } from '../assets'
+import type { VisionResult } from '../vision-result'
+import type { AskResult, VisionService } from '../vision'
 
 export const assetIdShape = {
   asset_id: z
     .string()
-    .min(1, "asset_id không được rỗng")
+    .min(1, 'asset_id không được rỗng')
     .optional()
     .describe(
-      "ID asset đã ingest (vd img_abc123...) — ưu tiên dùng cách này khi ảnh đã upload. " +
-        "Nếu đưa asset_id thì không đưa image_base64/image_path/image_url nữa.",
+      'ID asset đã ingest (vd img_abc123...) — ưu tiên dùng cách này khi ảnh đã upload. ' +
+        'Nếu đưa asset_id thì không đưa image_base64/image_path/image_url nữa.',
     ),
-};
+}
 
 export const imageSourceShape = {
   image_base64: z
     .string()
-    .min(1, "image_base64 không được rỗng")
+    .min(1, 'image_base64 không được rỗng')
     .optional()
     .describe(
-      "Ảnh dạng base64 thô hoặc data-URI. Chấp nhận nhưng tốn băng thông và token hơn image_path — dùng image_path khi file đã có trên máy chạy MCP server.",
+      'Ảnh dạng base64 thô hoặc data-URI. Chấp nhận nhưng tốn băng thông và token hơn image_path — dùng image_path khi file đã có trên máy chạy MCP server.',
     ),
   image_path: z
     .string()
-    .min(1, "image_path không được rỗng")
+    .min(1, 'image_path không được rỗng')
     .optional()
     .describe(
-      "Đường dẫn file ảnh trên máy đang chạy MCP server này. Ưu tiên dùng cách này khi có thể để tránh gửi base64 lớn.",
+      'Đường dẫn file ảnh trên máy đang chạy MCP server này. Ưu tiên dùng cách này khi có thể để tránh gửi base64 lớn.',
     ),
   image_url: z
     .string()
-    .min(1, "image_url không được rỗng")
+    .min(1, 'image_url không được rỗng')
     .optional()
-    .describe("URL http(s) tới ảnh (server tự tải về, chặn URL nội bộ để tránh SSRF)."),
-};
+    .describe('URL http(s) tới ảnh (server tự tải về, chặn URL nội bộ để tránh SSRF).'),
+}
 
 export const extraPromptShape = {
   prompt: z
     .string()
-    .min(1, "prompt không được rỗng")
-    .max(4000, "prompt tối đa 4000 ký tự")
+    .min(1, 'prompt không được rỗng')
+    .max(4000, 'prompt tối đa 4000 ký tự')
     .optional()
-    .describe("Hướng dẫn thêm cho VLM (vd tập trung vào một chi tiết cụ thể)."),
+    .describe('Hướng dẫn thêm cho VLM (vd tập trung vào một chi tiết cụ thể).'),
   max_tokens: z
     .number()
-    .int("max_tokens phải là số nguyên")
-    .min(64, "max_tokens tối thiểu 64")
-    .max(1024, "max_tokens tối đa 1024")
+    .int('max_tokens phải là số nguyên')
+    .min(64, 'max_tokens tối thiểu 64')
+    .max(1024, 'max_tokens tối đa 1024')
     .default(512)
-    .describe("Số token tối đa cho phần trả lời của VLM (mặc định 512)."),
-};
+    .describe('Số token tối đa cho phần trả lời của VLM (mặc định 512).'),
+}
 
 export const VISION_ANNOTATIONS = {
   readOnlyHint: true,
   destructiveHint: false,
   idempotentHint: true,
   openWorldHint: true,
-} as const;
+} as const
 
 // Box crop/annotation hỗ trợ hệ 0–1000 hoặc tỉ lệ 0–1.
 export const box1000Schema = z.object({
@@ -68,82 +66,82 @@ export const box1000Schema = z.object({
   y_min: z.number().int().min(0).max(1000),
   x_max: z.number().int().min(0).max(1000),
   y_max: z.number().int().min(0).max(1000),
-});
+})
 
 export const relativeBoxSchema = z.object({
   x: z.number().min(0).max(1),
   y: z.number().min(0).max(1),
   width: z.number().min(0).max(1),
   height: z.number().min(0).max(1),
-});
+})
 
 // Resolve đúng một nguồn ảnh; prefix dùng cho các tool có nhiều ảnh.
 export async function resolvePrefixedImage(
   args: Record<string, unknown>,
-  prefix: "" | "image1" | "image2",
+  prefix: '' | 'image1' | 'image2',
   service: VisionService,
   maxLongEdgeOverride?: number,
 ): Promise<ResolvedImage> {
-  const key = (suffix: "base64" | "path" | "url"): string =>
-    prefix === "" ? `image_${suffix}` : `${prefix}_${suffix}`;
+  const key = (suffix: 'base64' | 'path' | 'url'): string =>
+    prefix === '' ? `image_${suffix}` : `${prefix}_${suffix}`
   return resolveImageInput(
     {
-      image_base64: args[key("base64")] as string | undefined,
-      image_path: args[key("path")] as string | undefined,
-      image_url: args[key("url")] as string | undefined,
+      image_base64: args[key('base64')] as string | undefined,
+      image_path: args[key('path')] as string | undefined,
+      image_url: args[key('url')] as string | undefined,
     },
     service.imageDeps,
     maxLongEdgeOverride,
-  );
+  )
 }
 
 export interface ToolImage {
-  image: ResolvedImage;
-  asset: AssetRow;
+  image: ResolvedImage
+  asset: AssetRow
 }
 
 // Ưu tiên asset_id, nếu không có thì ingest một nguồn image_*.
 export async function resolveToolImage(
   service: VisionService,
   args: Record<string, unknown>,
-  prefix: "" | "image1" | "image2",
+  prefix: '' | 'image1' | 'image2',
   maxLongEdgeOverride?: number,
 ): Promise<ToolImage> {
-  const assetKey = prefix === "" ? "asset_id" : `${prefix}_asset_id`;
-  const assetId = args[assetKey] as string | undefined;
-  if (assetId !== undefined && assetId !== "") {
-    const srcKey = (suffix: "base64" | "path" | "url"): string =>
-      prefix === "" ? `image_${suffix}` : `${prefix}_${suffix}`;
-    const extra = ["base64", "path", "url"].filter(
-      (s) => args[srcKey(s as "base64" | "path" | "url")] !== undefined && args[srcKey(s as "base64" | "path" | "url")] !== "",
-    );
+  const assetKey = prefix === '' ? 'asset_id' : `${prefix}_asset_id`
+  const assetId = args[assetKey] as string | undefined
+  if (assetId !== undefined && assetId !== '') {
+    const srcKey = (suffix: 'base64' | 'path' | 'url'): string =>
+      prefix === '' ? `image_${suffix}` : `${prefix}_${suffix}`
+    const extra = ['base64', 'path', 'url'].filter(
+      (s) =>
+        args[srcKey(s as 'base64' | 'path' | 'url')] !== undefined &&
+        args[srcKey(s as 'base64' | 'path' | 'url')] !== '',
+    )
     if (extra.length > 0) {
       throw new Error(
-        `đã đưa ${assetKey} thì không đưa thêm image_* nữa (nhận thêm: ${extra.map((s) => srcKey(s as "base64" | "path" | "url")).join(", ")}).`,
-      );
+        `đã đưa ${assetKey} thì không đưa thêm image_* nữa (nhận thêm: ${extra.map((s) => srcKey(s as 'base64' | 'path' | 'url')).join(', ')}).`,
+      )
     }
-    const asset = service.assets.get(assetId);
+    const asset = service.assets.get(assetId)
     if (!asset) {
-      throw new Error(`asset_id không tồn tại: ${assetId} — upload ảnh trước bằng upload_image (hoặc kiểm tra lại ID).`);
+      throw new Error(
+        `asset_id không tồn tại: ${assetId} — upload ảnh trước bằng upload_image (hoặc kiểm tra lại ID).`,
+      )
     }
-    const image = await resolveImageInput(
-      { image_path: asset.path },
-      service.imageDeps,
-      maxLongEdgeOverride,
-    );
-    return { image, asset };
+    const image = await resolveImageInput({ image_path: asset.path }, service.imageDeps, maxLongEdgeOverride)
+    return { image, asset }
   }
-  const image = await resolvePrefixedImage(args, prefix, service, maxLongEdgeOverride);
-  const asset = await service.assets.ingest(image.sourceBytes, image.source);
-  return { image, asset };
+  const image = await resolvePrefixedImage(args, prefix, service, maxLongEdgeOverride)
+  const asset = await service.assets.ingest(image.sourceBytes, image.source)
+  return { image, asset }
 }
 
 // Trả khóa phân loại crop dùng cho tra cứu và invalidate cache.
 export function cropKeyForAsset(asset: AssetRow): string {
-  return asset.parent_asset_id ? `crop-of:${asset.parent_asset_id}` : "";
+  return asset.parent_asset_id ? `crop-of:${asset.parent_asset_id}` : ''
 }
 
-export function imageMeta(image: ResolvedImage): VisionResult["meta"]["image"] {
+export function imageMeta(image: ResolvedImage): VisionResult['meta']['image'] {
   return {
     source: image.source,
     bytes: image.bytes,
@@ -151,15 +149,15 @@ export function imageMeta(image: ResolvedImage): VisionResult["meta"]["image"] {
     width: image.width,
     height: image.height,
     downscaled: image.downscaled,
-  };
+  }
 }
 
 export function buildMeta(
   service: VisionService,
   ask: AskResult,
   image: ResolvedImage,
-  extra?: Partial<VisionResult["meta"]>,
-): VisionResult["meta"] {
+  extra?: Partial<VisionResult['meta']>,
+): VisionResult['meta'] {
   return {
     model: service.vlm.model,
     usage: ask.usage,
@@ -167,10 +165,10 @@ export function buildMeta(
     cached: ask.cached,
     image: imageMeta(image),
     ...extra,
-  };
+  }
 }
 
 export function errorText(tool: string, err: unknown): string {
-  const message = err instanceof Error ? err.message : String(err);
-  return `${tool} thất bại: ${message}`;
+  const message = err instanceof Error ? err.message : String(err)
+  return `${tool} thất bại: ${message}`
 }

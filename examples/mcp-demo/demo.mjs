@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+#!/usr/bin/env bun
 
 import { spawn } from "node:child_process";
 import { access } from "node:fs/promises";
@@ -8,7 +8,7 @@ import { loadDemoEnv } from "./env.mjs";
 
 const demoDir = path.dirname(fileURLToPath(import.meta.url));
 const repoDir = path.resolve(demoDir, "../..");
-const serverPath = path.join(repoDir, "dist", "src", "index.js");
+const serverPath = path.join(repoDir, "packages", "server", "index.ts");
 await loadDemoEnv(repoDir, demoDir);
 const imagePath = path.resolve(process.argv[2] ?? path.join(repoDir, "tests", "fixtures", "cat.jpg"));
 const timeoutMs = Number(process.env.DEMO_TIMEOUT_MS ?? 120_000);
@@ -17,7 +17,7 @@ try {
   await access(serverPath);
   await access(imagePath);
 } catch (error) {
-  console.error(`Không tìm thấy ${error?.path ?? "file"}. Hãy chạy npm run build và kiểm tra đường dẫn ảnh.`);
+  console.error(`Không tìm thấy ${error?.path ?? "file"}. Hãy kiểm tra đường dẫn ảnh.`);
   process.exit(1);
 }
 

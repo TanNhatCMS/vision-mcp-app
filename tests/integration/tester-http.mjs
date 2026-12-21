@@ -1,6 +1,6 @@
 // tester-http.mjs — probe độc lập transport streamable-http (Tester).
 // Chạy TRÊN FLEX sau khi MCP server đã chạy với:
-//   MCP_TRANSPORT=streamable-http MCP_HTTP_PORT=18082 VLM_BASE_URL=http://127.0.0.1:8080/v1 node dist/index.js
+//   MCP_TRANSPORT=streamable-http MCP_HTTP_PORT=18082 VLM_BASE_URL=http://127.0.0.1:8080/v1 bun packages/server/index.ts
 // Probe: GET /health, rồi POST /mcp (initialize + tools/call inspect_image cat.jpg).
 // Ghi tester-http.json cùng thư mục.
 const BASE = 'http://127.0.0.1:18082';

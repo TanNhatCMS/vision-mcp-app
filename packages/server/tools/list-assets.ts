@@ -1,26 +1,24 @@
-// Liệt kê asset đã ingest; không duyệt filesystem server.
-
-import { z } from "zod";
-import type { McpServer } from "@modelcontextprotocol/server";
-import { assetRefSchema } from "../../shared/schemas/asset.js";
-import type { VisionService } from "../vision.js";
+import { z } from 'zod'
+import type { McpServer } from '@modelcontextprotocol/server'
+import { assetRefSchema } from '../../shared/schemas/asset'
+import type { VisionService } from '../vision'
 
 export interface ListAssetsArgs {
-  limit?: number;
+  limit?: number
 }
 
 const listAssetsOutputSchema = z.object({
   assets: z.array(
     assetRefSchema.extend({
       created_at: z.string(),
-      parent_asset_id: z.string().nullable().describe("null nếu không phải crop."),
+      parent_asset_id: z.string().nullable().describe('null nếu không phải crop.'),
     }),
   ),
-});
+})
 
 export async function handleListAssets(service: VisionService, args: ListAssetsArgs) {
-  const limit = args.limit ?? 20;
-  const rows = service.assets.list(limit);
+  const limit = args.limit ?? 20
+  const rows = service.assets.list(limit)
   return {
     assets: rows.map((r) => ({
       asset_id: r.asset_id,
@@ -31,35 +29,40 @@ export async function handleListAssets(service: VisionService, args: ListAssetsA
       created_at: r.created_at,
       parent_asset_id: r.parent_asset_id,
     })),
-  };
+  }
 }
 
 export function registerListAssetsTool(server: McpServer, service: VisionService): void {
   server.registerTool(
-    "list_assets",
+    'list_assets',
     {
-      title: "List uploaded assets",
+      title: 'List uploaded assets',
       description:
-        "List previously uploaded assets (newest first). Only lists assets already ingested through this server — it does not browse the server filesystem.",
+        'List previously uploaded assets (newest first). Only lists assets already ingested through this server — it does not browse the server filesystem.',
       inputSchema: z.object({
-        limit: z.number().int().min(1).max(100).optional().describe("Số asset tối đa, mặc định 20."),
+        limit: z.number().int().min(1).max(100).optional().describe('Số asset tối đa, mặc định 20.'),
       }),
       outputSchema: listAssetsOutputSchema,
       annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
     async (args) => {
       try {
-        const output = await handleListAssets(service, args as ListAssetsArgs);
+        const output = await handleListAssets(service, args as ListAssetsArgs)
         return {
-          content: [{ type: "text" as const, text: `${output.assets.length} asset.` }],
+          content: [{ type: 'text' as const, text: `${output.assets.length} asset.` }],
           structuredContent: output,
-        };
+        }
       } catch (err) {
         return {
           isError: true,
-          content: [{ type: "text" as const, text: `list_assets thất bại: ${err instanceof Error ? err.message : String(err)}` }],
-        };
+          content: [
+            {
+              type: 'text' as const,
+              text: `list_assets thất bại: ${err instanceof Error ? err.message : String(err)}`,
+            },
+          ],
+        }
       }
     },
-  );
+  )
 }

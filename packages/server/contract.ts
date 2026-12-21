@@ -1,65 +1,58 @@
-// Map kết quả nội bộ sang contract AnalysisResult trả cho model/UI.
-
-import { z } from "zod";
-import {
-  analysisResultSchema,
-  type AnalysisResult,
-  type AnalysisTask,
-} from "../shared/schemas/analysis.js";
-import { visionResultSchema, type VisionResult } from "./vision.js";
+import { z } from 'zod'
+import { analysisResultSchema, type AnalysisResult, type AnalysisTask } from '../shared/schemas/analysis'
+import { visionResultSchema, type VisionResult } from './vision-result'
 
 export const visionOutputSchema = analysisResultSchema.extend({
   meta: visionResultSchema.shape.meta,
-});
+})
 
-export type VisionToolOutput = z.infer<typeof visionOutputSchema>;
+export type VisionToolOutput = z.infer<typeof visionOutputSchema>
 
-// Render phần text ngắn; dữ liệu đầy đủ nằm trong structuredContent.
 export function renderAnalysisText(result: AnalysisResult): string {
-  const lines: string[] = [];
-  if (result.summary) lines.push(result.summary);
-  if (result.task === "ocr" && result.ocr.text) {
-    lines.push("", "--- OCR ---", result.ocr.text);
+  const lines: string[] = []
+  if (result.summary) lines.push(result.summary)
+  if (result.task === 'ocr' && result.ocr.text) {
+    lines.push('', '--- OCR ---', result.ocr.text)
   }
-  if (result.task === "detect" && result.objects.length > 0) {
-    lines.push("", "--- Objects ---");
+  if (result.task === 'detect' && result.objects.length > 0) {
+    lines.push('', '--- Objects ---')
     for (const o of result.objects) {
       lines.push(
         o.bbox
-          ? `- ${o.label} [${o.bbox.map((v) => v.toFixed(2)).join(",")}] (0–1)`
+          ? `- ${o.label} [${o.bbox.map((v) => v.toFixed(2)).join(',')}] (0–1)`
           : `- ${o.label} (không có tọa độ)`,
-      );
+      )
     }
   }
   if (result.observations.length > 0) {
-    lines.push("", "--- Observations ---");
-    for (const o of result.observations) lines.push(`- ${o}`);
+    lines.push('', '--- Observations ---')
+    for (const o of result.observations) lines.push(`- ${o}`)
   }
   if (result.uncertainties.length > 0) {
-    lines.push("", "--- Uncertainties ---");
-    for (const u of result.uncertainties) lines.push(`- ${u}`);
+    lines.push('', '--- Uncertainties ---')
+    for (const u of result.uncertainties) lines.push(`- ${u}`)
   }
   if (result.confidence !== null) {
-    lines.push("", `Confidence (VLM tự báo): ${result.confidence}`);
+    lines.push('', `Confidence (VLM tự báo): ${result.confidence}`)
   }
-  const text = lines.join("\n").trim();
-  return text === "" ? "(VLM không trả nội dung nào)" : text;
+  const text = lines.join('\n').trim()
+  return text === '' ? '(VLM không trả nội dung nào)' : text
 }
 
 function toRelative(v1000: number): number {
-  return Math.round((v1000 / 1000) * 100) / 100;
+  return Math.round((v1000 / 1000) * 100) / 100
 }
 
 function ocrBlocks(ocrText: string): { text: string; bbox: null }[] {
-  if (!ocrText) return [];
+  if (!ocrText) return []
   return ocrText
     .split(/\r?\n/)
     .filter((line) => line.trim().length > 0)
-    .map((line) => ({ text: line, bbox: null }));
+    .map((line) => ({ text: line, bbox: null }))
 }
 
 export function toAnalysisResult(
-  result: Omit<VisionResult, "meta">,
+  result: Omit<VisionResult, 'meta'>,
   assetId: string,
   task: AnalysisTask,
   model: string,
@@ -73,12 +66,12 @@ export function toAnalysisResult(
     objects: result.objects.map((o) => ({
       label: o.label,
       bbox: o.box
-        ? [
+        ? ([
             toRelative(o.box.x_min),
             toRelative(o.box.y_min),
             toRelative(o.box.x_max),
             toRelative(o.box.y_max),
-          ] as [number, number, number, number]
+          ] as [number, number, number, number])
         : null,
       confidence: o.confidence ?? null,
     })),
@@ -87,5 +80,5 @@ export function toAnalysisResult(
     confidence: result.confidence,
     model,
     cached,
-  };
+  }
 }

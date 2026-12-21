@@ -5,7 +5,7 @@
 import { spawn } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 
-const DIST = '/home/kietnt/aot-vision-mcp/dist/index.js';
+const SERVER = '/home/kietnt/aot-vision-mcp/packages/server/index.ts';
 const FX = '/home/kietnt/aot-vision-mcp/tests/fixtures';
 const OUT = '/home/kietnt/aot-vision-mcp/tests/integration/tester-probe.json';
 const CALL_TIMEOUT_MS = 330_000;
@@ -18,7 +18,7 @@ class McpClient {
     this.nextId = 1;
     this.pending = new Map();
     this.buf = '';
-    this.child = spawn('node', [DIST], {
+    this.child = spawn(process.execPath, [SERVER], {
       env: { ...process.env, VLM_BASE_URL: env, MCP_TRANSPORT: 'stdio' },
       stdio: ['pipe', 'pipe', 'pipe'],
     });
