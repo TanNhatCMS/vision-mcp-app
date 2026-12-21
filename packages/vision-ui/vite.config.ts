@@ -8,7 +8,7 @@ export default defineConfig({
   plugins: [react(), viteSingleFile()],
   build: { target: "es2020" },
   server: {
-    // Cho phép Vite đọc shared/ (ngoài root apps/vision-ui) ở chế độ dev.
+    // Cho phép Vite đọc packages/shared/ ở chế độ dev.
     fs: { allow: ["..", "../.."] },
   },
 });

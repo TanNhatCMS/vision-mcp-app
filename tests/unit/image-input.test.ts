@@ -7,7 +7,7 @@ import {
   isPrivateOrReservedIp,
   resolveImageInput,
   type ImageInputDeps,
-} from "../../src/image-input.ts";
+} from "../../packages/server/image-input.ts";
 
 const deps: ImageInputDeps = {
   maxBytes: 10_485_760,

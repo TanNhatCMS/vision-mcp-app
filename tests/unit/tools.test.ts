@@ -2,9 +2,9 @@
 // asset_id, crop flow (mock VLM).
 import { test, expect } from "bun:test";
 import sharp from "sharp";
-import { handleVisionInspect } from "../../src/tools/vision-inspect.ts";
-import { handleVisionCompare } from "../../src/tools/vision-compare.ts";
-import { handleCreateCrop } from "../../src/tools/create-crop.ts";
+import { handleVisionInspect } from "../../packages/server/tools/vision-inspect.ts";
+import { handleVisionCompare } from "../../packages/server/tools/vision-compare.ts";
+import { handleCreateCrop } from "../../packages/server/tools/create-crop.ts";
 import { makeService } from "./helpers.ts";
 
 async function redPngB64(w: number, h: number): Promise<string> {
@@ -174,7 +174,7 @@ test("handleVisionCompare: prompt gửi VLM KHÔNG yêu cầu field objects (fix
 });
 
 test("CROP_INSPECT_PROMPT dặn summary ngắn 2–3 câu (fix cắt JSON)", async () => {
-  const { CROP_INSPECT_PROMPT } = await import("../../src/tools/vision-inspect.ts");
+  const { CROP_INSPECT_PROMPT } = await import("../../packages/server/tools/vision-inspect.ts");
   expect(CROP_INSPECT_PROMPT).toContain("2–3 sentences");
 });
 

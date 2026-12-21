@@ -3,7 +3,7 @@
 // tên, không vẽ. Kéo vùng: pointer events trên khung ảnh, tính tọa độ tương
 // đối 0–1 rồi trả về cho App gọi create_crop.
 import { useRef, useState } from "react";
-import type { AnalysisObject } from "../../../../shared/schemas/analysis.js";
+import type { AnalysisObject } from "../../../shared/schemas/analysis.js";
 
 export interface CropRelative {
   x: number;

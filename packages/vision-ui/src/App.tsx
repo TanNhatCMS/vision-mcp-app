@@ -5,7 +5,7 @@
 // "Send result to model" dùng updateModelContext trong MCP App, clipboard khi standalone.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { McpHttpClient, buildModelPayload, type AssetListItem, type AnalysisResult } from "./lib/bridge.js";
-import type { AnalysisTask } from "../../../shared/schemas/analysis.js";
+import type { AnalysisTask } from "../../shared/schemas/analysis.js";
 import { ImageView, type CropRelative, type LocalAnnotation } from "./components/ImageView.js";
 import { ResultPanel } from "./components/ResultPanel.js";
 import logoMark from "./aot-vision-mark.svg";

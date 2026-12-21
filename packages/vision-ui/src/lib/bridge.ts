@@ -5,8 +5,8 @@
 // (sessionIdGenerator undefined) nên không cần giữ Mcp-Session-Id.
 // Nếu sau này làm MCP App thì chỉ thay bridge này bằng bản host bridge,
 // component giữ nguyên.
-import type { AnalysisResult } from "../../../../shared/schemas/analysis.js";
-import type { AssetRef } from "../../../../shared/schemas/asset.js";
+import type { AnalysisResult } from "../../../shared/schemas/analysis.js";
+import type { AssetRef } from "../../../shared/schemas/asset.js";
 import { App } from "@modelcontextprotocol/ext-apps";
 
 export type { AnalysisResult, AssetRef };

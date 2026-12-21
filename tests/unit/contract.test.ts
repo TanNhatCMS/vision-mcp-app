@@ -2,8 +2,8 @@
 // ocr.blocks tách dòng (bbox null), và KHÔNG base64 nào lọt vào kết quả
 // trả cho model (ke-hoach-app.md §7.1).
 import { test, expect } from "bun:test";
-import { toAnalysisResult, renderAnalysisText, visionOutputSchema } from "../../src/contract.ts";
-import type { VisionResult } from "../../src/vision.ts";
+import { toAnalysisResult, renderAnalysisText, visionOutputSchema } from "../../packages/server/contract.ts";
+import type { VisionResult } from "../../packages/server/vision.ts";
 
 function vision(over: Partial<Omit<VisionResult, "meta">> = {}): Omit<VisionResult, "meta"> {
   return {

@@ -10,8 +10,8 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const FIXTURE = path.join(ROOT, "tests", "fixtures", "small.png");
-const SERVER = path.join(ROOT, "dist", "src", "index.js");
-const UI_DIR = path.join(ROOT, "apps", "vision-ui", "dist");
+const SERVER = path.join(ROOT, "dist", "packages", "server", "index.js");
+const UI_DIR = path.join(ROOT, "packages", "vision-ui", "dist");
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);

@@ -4,9 +4,7 @@ WORKDIR /app
 COPY package.json bun.lock ./
 RUN bun install --frozen-lockfile
 COPY tsconfig.json ./
-COPY src ./src
-COPY shared ./shared
-COPY apps/vision-ui ./apps/vision-ui
+COPY packages ./packages
 RUN bun run build && bun run build:ui
 
 FROM node:26-slim
@@ -19,9 +17,9 @@ ENV MCP_TRANSPORT=streamable-http \
 COPY package.json bun.lock ./
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
-COPY --from=build /app/apps/vision-ui/dist ./ui
+COPY --from=build /app/packages/vision-ui/dist ./ui
 RUN mkdir -p /app/data
 EXPOSE 18082
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
   CMD node -e "fetch('http://127.0.0.1:18082/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
-CMD ["node", "dist/src/index.js"]
+CMD ["node", "dist/packages/server/index.js"]

@@ -13,6 +13,6 @@
     "declaration": false,
     "sourceMap": false
   },
-  "include": ["src/**/*", "shared/**/*"],
+  "include": ["packages/server/**/*", "packages/shared/**/*"],
   "exclude": ["node_modules", "dist"]
 }

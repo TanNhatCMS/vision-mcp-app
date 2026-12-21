@@ -1,0 +1,13 @@
+{
+  "name": "@aot-vision/shared",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "zod": "^4.6.7"
+  },
+  "exports": {
+    "./schemas/analysis": "./schemas/analysis.ts",
+    "./schemas/asset": "./schemas/asset.ts"
+  }
+}

@@ -52,7 +52,7 @@ function createServer(service: VisionService): McpServer {
     { description: "Interactive image inspection, OCR, detection and comparison UI." },
     async () => {
       const uiDir = path.resolve(
-        (process.env.VISION_UI_DIR ?? "").trim() || path.join(process.cwd(), "apps", "vision-ui", "dist"),
+        (process.env.VISION_UI_DIR ?? "").trim() || path.join(process.cwd(), "packages", "vision-ui", "dist"),
       );
       const html = await fs.readFile(path.join(uiDir, "index.html"), "utf8");
       return {
@@ -168,7 +168,7 @@ async function runHttp(config: VlmVisionConfig): Promise<void> {
   const service = await buildService(config);
   // Phục vụ UI bundle cùng origin với /mcp; thiếu bundle vẫn cho server chạy.
   let uiHtml: string | null = null;
-  const uiDir = path.resolve((process.env.VISION_UI_DIR ?? "").trim() || path.join(process.cwd(), "apps", "vision-ui", "dist"));
+  const uiDir = path.resolve((process.env.VISION_UI_DIR ?? "").trim() || path.join(process.cwd(), "packages", "vision-ui", "dist"));
   try {
     uiHtml = await fs.readFile(path.join(uiDir, "index.html"), "utf8");
     console.error(`AOT Vision: phục vụ web UI tại / (bundle ${path.join(uiDir, "index.html")})`);

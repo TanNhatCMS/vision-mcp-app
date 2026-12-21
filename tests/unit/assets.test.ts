@@ -5,11 +5,11 @@ import { test, expect } from "bun:test";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
-import { VisionDb, CacheStore } from "../../src/db.ts";
-import { AssetStore, assetIdFromSha256 } from "../../src/assets.ts";
-import { handleUploadImage } from "../../src/tools/upload-image.ts";
-import { handleDeleteAsset } from "../../src/tools/delete-asset.ts";
-import { handleSaveAnnotation } from "../../src/tools/save-annotation.ts";
+import { VisionDb, CacheStore } from "../../packages/server/db.ts";
+import { AssetStore, assetIdFromSha256 } from "../../packages/server/assets.ts";
+import { handleUploadImage } from "../../packages/server/tools/upload-image.ts";
+import { handleDeleteAsset } from "../../packages/server/tools/delete-asset.ts";
+import { handleSaveAnnotation } from "../../packages/server/tools/save-annotation.ts";
 import { makeService } from "./helpers.ts";
 
 async function redPng(w: number, h: number): Promise<Buffer> {
@@ -81,7 +81,7 @@ test("handleDeleteAsset: xóa đủ file + thumbnail + annotations + cache, KHÔ
   const buf = await redPng(100, 100);
   const parent = await assets.ingest(buf, "upload");
   // Crop con (asset độc lập, parent_asset_id = parent).
-  const { handleCreateCrop } = await import("../../src/tools/create-crop.ts");
+  const { handleCreateCrop } = await import("../../packages/server/tools/create-crop.ts");
   const crop = await handleCreateCrop(svc, {
     asset_id: parent.asset_id,
     box: { x_min: 0, y_min: 0, x_max: 500, y_max: 500 },

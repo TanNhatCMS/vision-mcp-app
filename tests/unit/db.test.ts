@@ -2,7 +2,7 @@
 // Viết lại từ test LruCache cũ (ke-hoach-app.md §3.3): key đủ 5 thành phần,
 // đổi 1 thành phần → miss, đủ giới hạn → đuổi cũ nhất, 0 = tắt.
 import { test, expect } from "bun:test";
-import { VisionDb, CacheStore, type CacheParts } from "../../src/db.ts";
+import { VisionDb, CacheStore, type CacheParts } from "../../packages/server/db.ts";
 
 function parts(over: Partial<CacheParts> = {}): CacheParts {
   return {

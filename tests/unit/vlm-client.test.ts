@@ -8,7 +8,7 @@ import {
   buildAnthropicMessagesRequest,
   parseAnthropicMessagesResponse,
   parseChatCompletionsResponse,
-} from "../../src/vlm-client.ts";
+} from "../../packages/server/vlm-client.ts";
 
 function chatJson(content: string, usage?: { prompt_tokens: number; completion_tokens: number; total_tokens: number }) {
   return {

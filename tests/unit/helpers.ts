@@ -3,11 +3,11 @@
 import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { VisionDb, CacheStore } from "../../src/db.ts";
-import { AssetStore } from "../../src/assets.ts";
-import { VlmClient, VlmQueue } from "../../src/vlm-client.ts";
-import { VisionService, type VisionServiceDeps } from "../../src/vision.ts";
-import type { ImageInputDeps } from "../../src/image-input.ts";
+import { VisionDb, CacheStore } from "../../packages/server/db.ts";
+import { AssetStore } from "../../packages/server/assets.ts";
+import { VlmClient, VlmQueue } from "../../packages/server/vlm-client.ts";
+import { VisionService, type VisionServiceDeps } from "../../packages/server/vision.ts";
+import type { ImageInputDeps } from "../../packages/server/image-input.ts";
 
 export interface TestService {
   service: VisionService;
