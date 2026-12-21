@@ -26,8 +26,8 @@ The project exposes the same tools through MCP `stdio` and Streamable HTTP. MCP 
 
 ## Requirements
 
-- Bun 1.5+ for runtime, build, and test commands.
-- A vision model endpoint. The server does not bundle model weights.
+- Bun 1.5+ for install, runtime, build, and tests.
+- A vision model endpoint. Model weights are not included.
 
 ## Quick start with an API
 
@@ -57,7 +57,7 @@ bun run demo:ui:build
 bun run demo:ui
 ```
 
-The local model server itself must be running at `http://127.0.0.1:8080/v1` when using the CLI demo. For the complete Docker setup, use the local Compose profile below.
+The local model server must be running at `http://127.0.0.1:8080/v1`. For Docker, use the local Compose profile below.
 
 ## Docker
 
@@ -78,7 +78,7 @@ Check the service:
 curl http://127.0.0.1:18082/health
 ```
 
-The Dockerfile builds the server and the single-file web UI into one image. Model weights remain outside the application image and are mounted read-only in local mode.
+The Docker build bundles the server with Bun and builds the single-file UI. The image uses Bun at runtime. Model weights stay outside the image and are mounted read-only in local mode.
 
 ## MCP connection
 
@@ -152,27 +152,40 @@ See [.env.api.example](.env.api.example) and [.env.local.example](.env.local.exa
 bun install
 bun run build
 bun run build:ui
-bun test tests/unit
+bun run test
 bun run smoke
+bun run format:check
+bun run lint
 ```
 
-End-to-end tests require a reachable vision endpoint:
+`bun run build` typechecks the server and bundles it to `dist/index.js`. `bun run start` runs that bundle. The UI is bundled separately with the workspace Vite configuration.
+
+The end-to-end test uses a local mock VLM and does not need a model endpoint:
+
+```bash
+bun run test:e2e
+```
+
+Integration tests call a configured real VLM endpoint:
 
 ```bash
 bun run test:integration
-bun run test:e2e
 ```
+
+See [examples/mcp-demo/README.md](examples/mcp-demo/README.md) for the CLI and standalone UI demos.
 
 ## Repository layout
 
 ```text
+apps/vision-ui/       React MCP App and standalone web UI
 packages/server/      MCP server, tools, VLM client, assets and SQLite cache
-apps/vision-ui/      React MCP App and standalone web UI
-packages/shared/      Shared schemas
-examples/mcp-demo/    CLI and standalone UI demo launchers
+packages/shared/      Shared schemas exported as a workspace package
+examples/mcp-demo/    Bun TypeScript CLI and standalone UI examples
+scripts/              Bun TypeScript smoke and fixture tools
 tests/                Unit, integration and end-to-end tests
-Dockerfile            Production image
-docker-compose.yml    API, local-model and optional MinIO profiles
+.github/workflows/    GitHub Actions CI
+Dockerfile            Bun production image
+docker-compose.yml    API and local-model profiles
 ```
 
 ## Security notes
