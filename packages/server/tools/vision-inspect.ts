@@ -64,7 +64,7 @@ export function registerVisionInspectTool(server: McpServer, service: VisionServ
     server,
     'vision_inspect',
     {
-      title: 'Inspect image (Qwen2.5-VL)',
+      title: 'AOT Vision — Image Workbench',
       description:
         'Describe an image in detail using a local Qwen2.5-VL vision model (llama.cpp server). ' +
         'Give asset_id (an already uploaded asset — preferred) or exactly one of image_base64, image_path (a file on the machine running this MCP server), ' +
