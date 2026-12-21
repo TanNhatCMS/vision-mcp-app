@@ -4,6 +4,11 @@
   <img src="docs/assets/aot-vision-readme.svg" width="160" alt="AOT Vision logo" />
 </p>
 
+<p align="center">
+  <a href="https://github.com/aot-labs/aot-vision">GitHub</a> ·
+  <a href="LICENSE">MIT License</a>
+</p>
+
 An MCP server and MCP App for image inspection, OCR, object detection, image comparison, and visual questions. It can use a local OpenAI-compatible vision model such as Qwen2.5-VL through llama.cpp, or a hosted vision API such as OpenAI.
 
 The project exposes the same tools through MCP `stdio` and Streamable HTTP. MCP Apps-capable hosts can render the bundled AOT Vision interface next to tool results; other MCP clients receive normal text and structured JSON results.
@@ -180,4 +185,7 @@ docker-compose.yml    API, local-model and optional MinIO profiles
 
 ## License
 
-Add the project license before publishing the repository under `aot-labs`.
+AOT Vision is released under the [MIT License](LICENSE).
+
+Model providers, model weights, fonts, and other third-party assets may have
+their own licenses and terms; review them separately before redistribution.
