@@ -7,7 +7,7 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 import dns from "node:dns";
 import crypto from "node:crypto";
-import sharp from "sharp";
+import sharp, { type Metadata } from "sharp";
 
 export type ImageSource = "base64" | "path" | "url";
 export type ImageFormat = "png" | "jpeg" | "webp";
@@ -188,7 +188,7 @@ async function toResolvedImage(
       "ảnh không đúng định dạng cho phép (png, jpeg, webp) — kiểm tra lại file/URL/base64.",
     );
   }
-  let meta: sharp.Metadata;
+let meta: Metadata;
   try {
     meta = await sharp(buf).metadata();
   } catch {

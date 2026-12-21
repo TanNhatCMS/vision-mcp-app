@@ -177,9 +177,7 @@ interface ScanInfo {
   strayCloser: number | null;
 }
 
-// Quét cấu trúc JSON trong s[0..end): stack container đang mở, vị trí các
-// dấu phẩy ngoài chuỗi, phẩy thừa, closer thừa đầu tiên. Tôn trọng chuỗi
-// và escape (\" không đóng chuỗi, { } trong chuỗi không tính).
+// Quét cấu trúc JSON, bỏ qua dấu ngoặc và escape nằm trong chuỗi.
 function scanJsonStructure(s: string, end: number): ScanInfo {
   const stack: Array<"{" | "["> = [];
   const commas: number[] = [];
@@ -219,8 +217,7 @@ function scanJsonStructure(s: string, end: number): ScanInfo {
   return { stack, inString, commas, trailingCommas, strayCloser };
 }
 
-// Tìm object JSON bắt đầu tại start: trả vị trí ngay sau `}` đóng tương
-// ứng, hoặc null + truncated=true nếu hết text mà brace/chuỗi chưa đóng.
+// Tìm object JSON từ start và đánh dấu truncated nếu chưa đóng hoàn chỉnh.
 function matchBraces(t: string, start: number): { end: number | null; truncated: boolean } {
   let depth = 0;
   let inString = false;
@@ -243,8 +240,7 @@ function matchBraces(t: string, start: number): { end: number | null; truncated:
   return { end: null, truncated: true };
 }
 
-// Các bản vá ứng viên cho một chuỗi JSON lỗi (xác định, có thứ tự ưu tiên).
-// Mỗi ứng viên phải tự chứng minh bằng JSON.parse + schema ở tầng trên.
+// Sinh các bản vá xác định; caller chỉ chấp nhận bản vá hợp lệ với schema.
 function repairCandidates(s: string): string[] {
   const out: string[] = [];
   const push = (c: string) => {
@@ -277,10 +273,7 @@ function repairCandidates(s: string): string[] {
   return out;
 }
 
-// Thử JSON.parse, nếu lỗi thì thử lần lượt các bản vá (tìm theo chiều sâu,
-// tối đa 3 lần vá). Bản parse nguyên văn được nhận luôn (kể cả sai shape —
-// tầng trên xử lý nhánh shape); bản VÁ chỉ được nhận khi parse được VÀ khớp
-// vlmJsonSchema — tránh "vá sai thành shape lạ" (vd đóng box sớm làm mất y_max).
+// Parse nguyên văn trước; bản vá chỉ được nhận khi parse được và khớp schema.
 function tryParseWithRepairs(candidate: string): unknown | null {
   if (candidate.length > 8000) return null;
   try {
@@ -330,8 +323,7 @@ export function extractJsonObject(text: string): unknown | null {
   return extractJsonObjectDetailed(text).value;
 }
 
-// Trích field "summary" (chuỗi) trong text JSON — kể cả khi JSON lỗi/cắt dở
-// không parse được, miễn là trường summary còn nguyên vẹn.
+// Trích summary ngay cả khi phần JSON còn lại bị lỗi hoặc bị cắt dở.
 function extractSummaryField(text: string): string | null {
   const m = /"summary"\s*:\s*"((?:[^"\\]|\\.)*)"/.exec(stripFence(text.trim()));
   if (!m) return null;

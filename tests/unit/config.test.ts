@@ -6,6 +6,7 @@ const base = { VLM_BASE_URL: "http://host.example:8080/v1" };
 
 test("loadConfig: mặc định đúng kế hoạch", () => {
   const c = loadConfig(base);
+  expect(c.vlmProvider).toBe("openai-compatible");
   expect(c.vlmBaseUrl).toBe("http://host.example:8080/v1");
   expect(c.vlmModel).toBe("local-vlm");
   expect(c.vlmApiKey).toBeUndefined();
@@ -54,6 +55,15 @@ test("loadConfig: trailing slash bị cắt, env ghi đè có hiệu lực", () 
   expect(c.mcpTransport).toBe("streamable-http");
   expect(c.mcpHttpPort).toBe(18099);
   expect(c.allowPrivateImageUrl).toBe(true);
+});
+
+test("loadConfig: hỗ trợ provider Anthropic", () => {
+  const c = loadConfig({ ...base, VLM_PROVIDER: "anthropic" });
+  expect(c.vlmProvider).toBe("anthropic");
+});
+
+test("loadConfig: provider không hỗ trợ → lỗi", () => {
+  expect(() => loadConfig({ ...base, VLM_PROVIDER: "gemini-native" })).toThrow("VLM_PROVIDER");
 });
 
 test("loadConfig: số ngoài khoảng → lỗi", () => {

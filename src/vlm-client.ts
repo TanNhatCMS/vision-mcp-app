@@ -32,6 +32,7 @@ export interface VlmDescribeResult {
 }
 
 export interface VlmClientOptions {
+  provider?: "openai-compatible" | "anthropic";
   baseUrl: string;
   model: string;
   apiKey?: string;
@@ -54,6 +55,27 @@ export function buildChatCompletionsRequest(
     temperature: 0,
     max_tokens: maxTokens,
   };
+}
+
+export function buildAnthropicMessagesRequest(
+  model: string,
+  prompt: string,
+  imageDataUrls: string[],
+  maxTokens: number,
+): Record<string, unknown> {
+  const content: Record<string, unknown>[] = [];
+  for (const dataUrl of imageDataUrls) {
+    const match = /^data:(image\/(?:png|jpeg|webp|gif));base64,(.+)$/i.exec(dataUrl);
+    if (!match) {
+      throw new VlmError("Anthropic yêu cầu ảnh dạng data URL base64 hợp lệ.", "bad-response");
+    }
+    content.push({
+      type: "image",
+      source: { type: "base64", media_type: match[1].toLowerCase(), data: match[2] },
+    });
+  }
+  content.push({ type: "text", text: prompt });
+  return { model, max_tokens: maxTokens, temperature: 0, messages: [{ role: "user", content }] };
 }
 
 export function parseChatCompletionsResponse(json: unknown): {
@@ -104,7 +126,40 @@ export function parseChatCompletionsResponse(json: unknown): {
   return { description: text.trim(), usage };
 }
 
+export function parseAnthropicMessagesResponse(json: unknown): {
+  description: string;
+  usage: VlmUsage | null;
+} {
+  if (typeof json !== "object" || json === null) {
+    throw new VlmError("Anthropic trả về JSON không đúng dạng.", "bad-response");
+  }
+  const data = json as Record<string, unknown>;
+  const content = data.content;
+  const text = Array.isArray(content)
+    ? content
+        .filter((item): item is Record<string, unknown> => typeof item === "object" && item !== null)
+        .filter((item) => item.type === "text" && typeof item.text === "string")
+        .map((item) => item.text as string)
+        .join("\n")
+    : "";
+  if (!text.trim()) throw new VlmError("Anthropic trả về nội dung rỗng.", "empty");
+  const rawUsage = data.usage;
+  let usage: VlmUsage | null = null;
+  if (typeof rawUsage === "object" && rawUsage !== null) {
+    const u = rawUsage as Record<string, unknown>;
+    if (typeof u.input_tokens === "number" && typeof u.output_tokens === "number") {
+      usage = {
+        prompt_tokens: u.input_tokens,
+        completion_tokens: u.output_tokens,
+        total_tokens: u.input_tokens + u.output_tokens,
+      };
+    }
+  }
+  return { description: text.trim(), usage };
+}
+
 export class VlmClient {
+  readonly provider: "openai-compatible" | "anthropic";
   readonly model: string;
   private readonly baseUrl: string;
   private readonly apiKey: string | undefined;
@@ -112,6 +167,7 @@ export class VlmClient {
   private readonly fetchImpl: typeof fetch;
 
   constructor(options: VlmClientOptions, fetchImpl: typeof fetch = fetch) {
+    this.provider = options.provider ?? "openai-compatible";
     this.baseUrl = options.baseUrl.replace(/\/+$/, "");
     this.model = options.model;
     this.apiKey = options.apiKey;
@@ -137,14 +193,24 @@ export class VlmClient {
   ): Promise<VlmDescribeResult> {
     const t0 = Date.now();
     const headers: Record<string, string> = { "Content-Type": "application/json" };
-    if (this.apiKey) headers.Authorization = `Bearer ${this.apiKey}`;
+    if (this.apiKey) {
+      if (this.provider === "anthropic") headers["x-api-key"] = this.apiKey;
+      else headers.Authorization = `Bearer ${this.apiKey}`;
+    }
+    if (this.provider === "anthropic") headers["anthropic-version"] = "2023-06-01";
+    const endpoint = this.provider === "anthropic"
+      ? `${this.baseUrl}${this.baseUrl.endsWith("/v1") ? "/messages" : "/v1/messages"}`
+      : `${this.baseUrl}/chat/completions`;
+    const body = this.provider === "anthropic"
+      ? buildAnthropicMessagesRequest(this.model, prompt, imageDataUrls, maxTokens)
+      : buildChatCompletionsRequest(this.model, prompt, imageDataUrls, maxTokens);
     let res: Response;
     try {
-      res = await this.fetchImpl(`${this.baseUrl}/chat/completions`, {
+      res = await this.fetchImpl(endpoint, {
         method: "POST",
         headers,
         body: JSON.stringify(
-          buildChatCompletionsRequest(this.model, prompt, imageDataUrls, maxTokens),
+          body,
         ),
         signal: AbortSignal.timeout(this.timeoutMs),
       });
@@ -178,7 +244,9 @@ export class VlmClient {
         "bad-response",
       );
     }
-    const { description, usage } = parseChatCompletionsResponse(json);
+    const { description, usage } = this.provider === "anthropic"
+      ? parseAnthropicMessagesResponse(json)
+      : parseChatCompletionsResponse(json);
     return { description, usage, elapsedMs };
   }
 }

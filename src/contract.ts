@@ -21,8 +21,7 @@ export const visionOutputSchema = analysisResultSchema.extend({
 
 export type VisionToolOutput = z.infer<typeof visionOutputSchema>;
 
-// Render text ngắn cho content (structuredContent mang đầy đủ dữ liệu).
-// Bbox hiển thị dạng tương đối 0–1 (đã map ở biên, không còn 0–1000).
+// Render phần text ngắn; dữ liệu đầy đủ nằm trong structuredContent.
 export function renderAnalysisText(result: AnalysisResult): string {
   const lines: string[] = [];
   if (result.summary) lines.push(result.summary);

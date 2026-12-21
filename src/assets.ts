@@ -9,7 +9,7 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
-import sharp from "sharp";
+import sharp, { type Metadata } from "sharp";
 import { detectImageFormat, type ImageFormat } from "./image-input.js";
 import type { VisionDb, AssetRow } from "./db.js";
 
@@ -77,7 +77,7 @@ export class AssetStore {
     const thumbName = `${sha256}.thumb.jpg`;
     const thumbPath = path.join(this.assetDir, thumbName);
 
-    let meta: sharp.Metadata;
+let meta: Metadata;
     try {
       meta = await sharp(buf).metadata();
     } catch {

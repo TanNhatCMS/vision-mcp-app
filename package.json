@@ -9,7 +9,11 @@
     "start": "node dist/src/index.js",
     "test": "bun test tests/unit",
     "test:integration": "node tests/integration/run.mjs",
+    "test:e2e": "bun run build && bun run build:ui && node tests/e2e/run.mjs",
     "smoke": "node scripts/smoke.mjs",
+    "demo": "node examples/mcp-demo/demo.mjs",
+    "demo:ui:build": "npm run build && npm run build:ui",
+    "demo:ui": "node examples/mcp-demo/start-ui.mjs",
     "build:ui": "bun run --cwd apps/vision-ui build"
   },
   "engines": {

@@ -126,9 +126,10 @@ nên không có `updateModelContext`; UI ghi rõ điều này. Xem
 
 | Biến | Bắt buộc | Mặc định | Ý nghĩa |
 |---|---|---|---|
-| `VLM_BASE_URL` | **Có** | — | Base URL llama-server, **bao gồm `/v1`**, vd `http://<host>:8080/v1`. Thiếu → server từ chối khởi động. |
-| `VLM_MODEL` | Không | `local-vlm` | Giá trị `model` gửi trong request. |
-| `VLM_API_KEY` | Không | — | Nếu host VLM có auth: gửi `Authorization: Bearer <key>`. Chỉ lấy từ env, không commit. |
+| `VLM_PROVIDER` | Không | `openai-compatible` | `openai-compatible` cho llama.cpp/OpenAI/OpenRouter/Together/Groq và gateway tương thích; `anthropic` cho Claude Messages API. |
+| `VLM_BASE_URL` | **Có** | — | Base URL của provider. OpenAI-compatible cần `/v1` (vd `https://api.openai.com/v1`); Anthropic dùng `https://api.anthropic.com` hoặc `https://api.anthropic.com/v1`. Thiếu → server từ chối khởi động. |
+| `VLM_MODEL` | Không | `local-vlm` | Giá trị `model` gửi trong request, vd `gpt-4.1-mini`, `claude-3-5-sonnet-latest`. |
+| `VLM_API_KEY` | Không | — | OpenAI-compatible gửi `Authorization: Bearer <key>`; Anthropic gửi `x-api-key`. Chỉ lấy từ env, không commit. |
 | `VLM_TIMEOUT_MS` | Không | `300000` | Timeout mỗi lượt gọi VLM (đo thật: ảnh 768px prefill ~118s trên CPU flex, xem "Giới hạn context"). |
 | `VLM_MAX_IMAGE_BYTES` | Không | `10485760` (10MB) | Trần kích thước ảnh sau giải mã / sau fetch. |
 | `VLM_MAX_LONG_EDGE` | Không | `768` | Cạnh dài nhất (px) sau downscale. Xem "Giới hạn context" dưới. |
@@ -160,6 +161,21 @@ VLM_BASE_URL=http://<host>:8080/v1 MCP_TRANSPORT=streamable-http MCP_HTTP_PORT=1
 # GET /health → {"status":"ok"} ; MCP endpoint: POST /mcp ; web UI: GET /
 ```
 
+Ví dụ gọi model vision bên thứ ba:
+
+```bash
+# OpenAI hoặc gateway tương thích OpenAI
+VLM_PROVIDER=openai-compatible VLM_BASE_URL=https://api.openai.com/v1 \
+  VLM_MODEL=gpt-4.1-mini VLM_API_KEY="$OPENAI_API_KEY" node dist/src/index.js
+
+# Claude native Messages API
+VLM_PROVIDER=anthropic VLM_BASE_URL=https://api.anthropic.com \
+  VLM_MODEL=claude-3-5-sonnet-latest VLM_API_KEY="$ANTHROPIC_API_KEY" node dist/src/index.js
+```
+
+Ảnh được gửi dưới dạng `data:image/...;base64,...`; vì vậy các provider trên đều
+nhận được ảnh từ `image_path`, `asset_id`, `image_url` và các tool vision hiện có.
+
 Web UI:
 
 ```bash
@@ -173,11 +189,24 @@ xem dưới).
 ### Chạy bằng Docker
 
 ```bash
-# VLM_BASE_URL bắt buộc (trỏ host VLM thật khi có Q1, tạm stand-in)
-VLM_BASE_URL=http://<host>:8080/v1 docker compose up -d --build
-# UI: build trước rồi mở volume trong compose (xem docker-compose.yml)
+# Copy `.env.api.example` hoặc `.env.local.example` thành `.env`, rồi chọn đúng một mode.
+
+# Dùng API tương thích OpenAI (OpenAI, OpenRouter, gateway nội bộ...)
+docker compose --profile api up -d --build
+
+# Hoặc chạy Qwen2.5-VL local qua llama.cpp.
+# Đặt các file GGUF trong ./models, hoặc đổi LOCAL_MODELS_DIR trong .env.
+docker compose --profile local up -d --build
+
+# Tuỳ chọn: bật MinIO cùng project
+docker compose --profile minio up -d
+
 curl http://127.0.0.1:18082/health
 ```
+
+`api` và `local` dùng cùng cổng host nên không bật đồng thời. Dockerfile tự build
+web UI và đóng gói vào image; không cần chạy `bun run build:ui` hoặc mount thư mục
+UI từ host trước khi `docker compose up`.
 
 Profile `local-vlm` (llama-server nội bộ, chỉ test) và `minio` (S3 thay local
 disk, tắt mặc định) xem `docker-compose.yml`.

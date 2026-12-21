@@ -5,8 +5,10 @@
 import path from "node:path";
 
 export type McpTransport = "stdio" | "streamable-http";
+export type VlmProvider = "openai-compatible" | "anthropic";
 
 export interface VlmVisionConfig {
+  vlmProvider: VlmProvider;
   vlmBaseUrl: string;
   vlmModel: string;
   vlmApiKey: string | undefined;
@@ -56,6 +58,10 @@ function parseBoolEnv(raw: string | undefined, fallback: boolean): boolean {
 }
 
 export function loadConfig(env: Record<string, string | undefined>): VlmVisionConfig {
+  const providerRaw = (env.VLM_PROVIDER ?? "openai-compatible").trim().toLowerCase();
+  if (providerRaw !== "openai-compatible" && providerRaw !== "anthropic") {
+    throw new ConfigError(`VLM_PROVIDER phải là "openai-compatible" hoặc "anthropic", nhận được: ${JSON.stringify(env.VLM_PROVIDER)}`);
+  }
   const rawBase = (env.VLM_BASE_URL ?? "").trim();
   if (!rawBase) {
     throw new ConfigError(
@@ -83,6 +89,7 @@ export function loadConfig(env: Record<string, string | undefined>): VlmVisionCo
   const assetDir = path.resolve((env.ASSET_DIR ?? "").trim() || path.join(dataDir, "assets"));
 
   return {
+    vlmProvider: providerRaw as VlmProvider,
     vlmBaseUrl: baseUrl,
     vlmModel: (env.VLM_MODEL ?? "local-vlm").trim() || "local-vlm",
     vlmApiKey: (env.VLM_API_KEY ?? "").trim() || undefined,

@@ -89,6 +89,7 @@ async function buildService(config: VlmVisionConfig): Promise<VisionService> {
   const assets = new AssetStore(db, config.assetDir, config.vlmMaxImageBytes);
   await assets.init();
   const vlm = new VlmClient({
+    provider: config.vlmProvider,
     baseUrl: config.vlmBaseUrl,
     model: config.vlmModel,
     apiKey: config.vlmApiKey,

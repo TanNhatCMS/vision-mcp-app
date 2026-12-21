@@ -9,5 +9,7 @@ dist/
 apps/vision-ui/dist/
 node_modules/
 apps/vision-ui/node_modules/
+models/
+.env
 # Log chạy local.
 *.log

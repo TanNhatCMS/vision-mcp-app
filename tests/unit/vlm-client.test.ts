@@ -5,6 +5,8 @@ import {
   VlmError,
   VlmQueue,
   buildChatCompletionsRequest,
+  buildAnthropicMessagesRequest,
+  parseAnthropicMessagesResponse,
   parseChatCompletionsResponse,
 } from "../../src/vlm-client.ts";
 
@@ -45,6 +47,34 @@ test("parseChatCompletionsResponse: content rỗng / thiếu choices → lỗi",
   expect(() => parseChatCompletionsResponse(chatJson("   "))).toThrow("rỗng");
   expect(() => parseChatCompletionsResponse({})).toThrow("choices");
   expect(() => parseChatCompletionsResponse(null)).toThrow("không đúng dạng");
+});
+
+test("Anthropic native: tạo request ảnh base64 và parse usage", () => {
+  const req = buildAnthropicMessagesRequest("claude-3-5-sonnet", "mô tả", ["data:image/png;base64,AAA"], 256);
+  expect(req.max_tokens).toBe(256);
+  const content = (req.messages as Record<string, unknown>[])[0].content as Record<string, unknown>[];
+  expect(content[0].type).toBe("image");
+  expect((content[0].source as Record<string, unknown>).media_type).toBe("image/png");
+  const parsed = parseAnthropicMessagesResponse({
+    content: [{ type: "text", text: "một con mèo" }],
+    usage: { input_tokens: 11, output_tokens: 7 },
+  });
+  expect(parsed.description).toBe("một con mèo");
+  expect(parsed.usage?.total_tokens).toBe(18);
+});
+
+test("VlmClient Anthropic: dùng x-api-key và /v1/messages", async () => {
+  let capturedUrl = "";
+  let capturedHeaders: HeadersInit | undefined;
+  const fetchImpl = (async (url: string | URL, init?: RequestInit) => {
+    capturedUrl = String(url);
+    capturedHeaders = init?.headers;
+    return new Response(JSON.stringify({ content: [{ type: "text", text: "ok" }] }), { status: 200 });
+  }) as unknown as typeof fetch;
+  const client = new VlmClient({ provider: "anthropic", baseUrl: "https://api.anthropic.com", model: "claude", apiKey: "secret", timeoutMs: 5000 }, fetchImpl);
+  expect((await client.describeImage("data:image/jpeg;base64,AAA", "p", 32)).description).toBe("ok");
+  expect(capturedUrl).toBe("https://api.anthropic.com/v1/messages");
+  expect(new Headers(capturedHeaders).get("x-api-key")).toBe("secret");
 });
 
 test("VlmClient.describeImages: thành công trả description + usage + elapsed", async () => {
