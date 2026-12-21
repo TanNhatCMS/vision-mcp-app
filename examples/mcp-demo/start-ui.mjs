@@ -9,7 +9,7 @@ import { loadDemoEnv } from "./env.mjs";
 const demoDir = path.dirname(fileURLToPath(import.meta.url));
 const repoDir = path.resolve(demoDir, "../..");
 const serverPath = path.join(repoDir, "dist", "packages", "server", "index.js");
-const uiDir = path.join(repoDir, "packages", "vision-ui", "dist");
+const uiDir = path.join(repoDir, "apps", "vision-ui", "dist");
 const uiPath = path.join(uiDir, "index.html");
 await loadDemoEnv(repoDir, demoDir);
 const port = process.env.MCP_HTTP_PORT ?? "18082";

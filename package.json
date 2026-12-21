@@ -10,7 +10,7 @@
   "bugs": { "url": "https://github.com/aot-labs/aot-vision/issues" },
   "type": "module",
   "main": "dist/packages/server/index.js",
-  "workspaces": ["packages/*"],
+  "workspaces": ["apps/*", "packages/*"],
   "scripts": {
     "build": "tsc",
     "start": "node dist/packages/server/index.js",
@@ -21,7 +21,7 @@
     "demo": "node examples/mcp-demo/demo.mjs",
     "demo:ui:build": "bun run build && bun run build:ui",
     "demo:ui": "node examples/mcp-demo/start-ui.mjs",
-    "build:ui": "bun run --cwd packages/vision-ui build"
+    "build:ui": "bun run --cwd apps/vision-ui build"
   },
   "engines": {
     "node": ">=22"

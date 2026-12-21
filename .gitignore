@@ -6,9 +6,9 @@ data/
 .bangiao/
 # Build artifacts.
 dist/
-packages/vision-ui/dist/
+apps/vision-ui/dist/
 node_modules/
-packages/vision-ui/node_modules/
+apps/vision-ui/node_modules/
 models/
 .env
 cloudflared*.log

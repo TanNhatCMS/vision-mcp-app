@@ -8,7 +8,7 @@
 // - §4.3: confidence hiển thị dạng text + chú thích "VLM tự báo", không
 //   thanh đo/trust meter.
 import { useState } from "react";
-import type { AnalysisResult } from "../../../shared/schemas/analysis.js";
+import type { AnalysisResult } from "../../../../packages/shared/schemas/analysis.js";
 
 type Tab = "summary" | "ocr" | "objects" | "confidence" | "uncertainties";
 

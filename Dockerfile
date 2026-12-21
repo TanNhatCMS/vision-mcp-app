@@ -5,6 +5,7 @@ COPY package.json bun.lock ./
 RUN bun install --frozen-lockfile
 COPY tsconfig.json ./
 COPY packages ./packages
+COPY apps ./apps
 RUN bun run build && bun run build:ui
 
 FROM node:26-slim
@@ -17,7 +18,7 @@ ENV MCP_TRANSPORT=streamable-http \
 COPY package.json bun.lock ./
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
-COPY --from=build /app/packages/vision-ui/dist ./ui
+COPY --from=build /app/apps/vision-ui/dist ./ui
 RUN mkdir -p /app/data
 EXPOSE 18082
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \

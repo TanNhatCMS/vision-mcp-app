@@ -143,7 +143,7 @@ Use [cloudflared.example.yml](cloudflared.example.yml) as the starting point for
 | `MCP_HTTP_PORT` | `18082` | HTTP bind port. |
 | `MCP_HTTP_TOKEN` | — | Bearer token required for non-loopback HTTP binds. |
 | `DATA_DIR` | `./data` | SQLite database and asset storage directory. |
-| `VISION_UI_DIR` | `packages/vision-ui/dist` | Directory containing the built UI `index.html`. |
+| `VISION_UI_DIR` | `apps/vision-ui/dist` | Directory containing the built UI `index.html`. |
 
 See [.env.api.example](.env.api.example) and [.env.local.example](.env.local.example) for complete mode-specific templates.
 
@@ -168,7 +168,7 @@ bun run test:e2e
 
 ```text
 packages/server/      MCP server, tools, VLM client, assets and SQLite cache
-packages/vision-ui/   React MCP App and standalone web UI
+apps/vision-ui/      React MCP App and standalone web UI
 packages/shared/      Shared schemas
 examples/mcp-demo/    CLI and standalone UI demo launchers
 tests/                Unit, integration and end-to-end tests

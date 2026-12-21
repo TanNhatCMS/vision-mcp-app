@@ -17,6 +17,23 @@
         "typescript": "^7.0.0",
       },
     },
+    "apps/vision-ui": {
+      "name": "@aot-vision/vision-ui",
+      "version": "0.2.0",
+      "dependencies": {
+        "@modelcontextprotocol/ext-apps": "^2.2.0",
+        "react": "19.3.1",
+        "react-dom": "19.3.1",
+      },
+      "devDependencies": {
+        "@types/react": "19.3.4",
+        "@types/react-dom": "19.3.0",
+        "@vitejs/plugin-react": "6.3.1",
+        "typescript": "7.1.2",
+        "vite": "8.4.5",
+        "vite-plugin-singlefile": "2.3.4",
+      },
+    },
     "packages/server": {
       "name": "@aot-vision/server",
       "version": "0.2.0",
@@ -36,30 +53,13 @@
         "zod": "^4.6.7",
       },
     },
-    "packages/vision-ui": {
-      "name": "@aot-vision/vision-ui",
-      "version": "0.2.0",
-      "dependencies": {
-        "@modelcontextprotocol/ext-apps": "^2.2.0",
-        "react": "19.3.1",
-        "react-dom": "19.3.1",
-      },
-      "devDependencies": {
-        "@types/react": "19.3.4",
-        "@types/react-dom": "19.3.0",
-        "@vitejs/plugin-react": "6.3.1",
-        "typescript": "7.1.2",
-        "vite": "8.4.5",
-        "vite-plugin-singlefile": "2.3.4",
-      },
-    },
   },
   "packages": {
     "@aot-vision/server": ["@aot-vision/server@workspace:packages/server"],
 
     "@aot-vision/shared": ["@aot-vision/shared@workspace:packages/shared"],
 
-    "@aot-vision/vision-ui": ["@aot-vision/vision-ui@workspace:packages/vision-ui"],
+    "@aot-vision/vision-ui": ["@aot-vision/vision-ui@workspace:apps/vision-ui"],
 
     "@emnapi/runtime": ["@emnapi/runtime@1.11.3", "", { "dependencies": { "tslib": "^2.4.0" } }, "sha512-Xz4Tpyki7XyrpbUK1jR1AhdAdaXyhhY4lZ3neLodmhpuWfy2PAQN5B46sAiU4liOXGLkHypn/qU+jvfWSCYYLA=="],
 
