@@ -16,8 +16,16 @@ import { registerListAssetsTool } from './tools/list-assets'
 
 export const SERVER_VERSION = '0.2.0'
 
+const SERVER_ICON = `data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><rect x="36" y="36" width="184" height="184" rx="28" fill="#171717" stroke="#F2A93B" stroke-width="12"/><path d="M64 82l22 18-22 18m36 0h28" fill="none" stroke="#F2A93B" stroke-linecap="round" stroke-linejoin="round" stroke-width="10"/><path d="M128 145c-22-27-45-4-45 10s23 37 45 10c22 27 45 4 45-10s-23-37-45-10z" fill="none" stroke="#F2A93B" stroke-width="8"/><circle cx="128" cy="155" r="7" fill="#F2A93B"/></svg>',
+)}`
+
 export function createServer(service: VisionService): McpServer {
-  const server = new McpServer({ name: 'AOT Vision', version: SERVER_VERSION })
+  const server = new McpServer({
+    name: 'AOT Vision',
+    version: SERVER_VERSION,
+    icons: [{ src: SERVER_ICON, mimeType: 'image/svg+xml', sizes: ['any'] }],
+  })
   registerVisionInspectTool(server, service)
   registerVisionOcrTool(server, service)
   registerVisionAskTool(server, service)
